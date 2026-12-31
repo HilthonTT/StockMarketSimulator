@@ -1,0 +1,47 @@
+# The app behind Cloudflare. Nothing publishes a port: cloudflared dials out, and traffic only comes in through it.
+name: stock-market-simulator
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?Run "terraform output -raw tunnel_token"}
+    networks: [edge]
+    restart: unless-stopped
+    depends_on: [api, frontend]
+
+  api:
+    image: ${IMAGE_PREFIX:?e.g. ghcr.io/your-name/your-repo}/api:${IMAGE_TAG:-latest}
+    env_file: api.env
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: "8080"
+      App__PublicApiUrl: https://${API_HOSTNAME:?}
+      App__PublicWebUrl: https://${APP_HOSTNAME:?}
+      Cors__AllowedOrigin: https://${APP_HOSTNAME:?}
+      # Only containers on this network can name the client's address.
+      ForwardedHeaders__KnownNetworks__0: 172.30.0.0/24
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 1g
+    pids_limit: 512
+
+  frontend:
+    image: ${IMAGE_PREFIX:?}/frontend:${IMAGE_TAG:-latest}
+    environment:
+      AUTH_SECRET: ${AUTH_SECRET:?Generate one with "bunx auth secret"}
+      AUTH_URL: https://${APP_HOSTNAME:?}
+      AUTH_TRUST_HOST: "true"
+      # Straight to the API instead of out to Cloudflare and back, where all visitors would share one address.
+      INTERNAL_SERVER_URL: http://api:8080
+    networks: [edge]
+    restart: unless-stopped
+    mem_limit: 1g
+    pids_limit: 512
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24

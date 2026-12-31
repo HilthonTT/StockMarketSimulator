@@ -3,13 +3,7 @@ using Yarp.Proxy;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-builder.WebHost.ConfigureKestrel(options =>
-{
-    options.ConfigureHttpsDefaults(httpsOptions =>
-    {
-        httpsOptions.AllowAnyClientCertificate();
-    });
-});
+builder.AddConnectionLimits();
 
 builder.AddServiceDefaults();
 
@@ -18,7 +12,9 @@ builder.Services.AddOpenApi();
 builder.Services.AddReverseProxy()
     .LoadFromConfig(builder.Configuration.GetSection("ReverseProxy"));
 
-builder.Services.ConfigureRateLimiter();
+builder.Services.AddTrustedProxies(builder.Configuration);
+
+builder.Services.ConfigureRateLimiter(builder.Configuration);
 
 builder.Services.AddHealthChecks();
 
@@ -41,6 +37,9 @@ builder.Services.AddCors(options =>
 });
 
 WebApplication app = builder.Build();
+
+// First: rate limits count by the client address this resolves.
+app.UseForwardedHeaders();
 
 app.MapDefaultEndpoints();
 

@@ -19,7 +19,7 @@ services:
     volumes:
       - ./.containers/db:/var/lib/postgresql/data
     ports:
-      - 5432:5432
+      - 127.0.0.1:5432:5432
   
   stockmarketsimulator-seq:
     image: datalust/seq:latest
@@ -27,21 +27,21 @@ services:
     environment:
       - ACCEPT_EULA=Y
     ports:
-      - 8081:80
+      - 127.0.0.1:8081:80
 
   stockmarketsimulator-cache:
     image: redis:latest
     container_name: redis
     restart: always
     ports:
-     - 6379:6379  
+     - 127.0.0.1:6379:6379  
 
   stockmarketsimulator-papercut:
     image: changemakerstudiosus/papercut-smtp:latest
     container_name: papercut
     ports:
-      - 8080:80
-      - 25:25
+      - 127.0.0.1:8080:80
+      - 127.0.0.1:25:25
 
   web.api:
     image: ${DOCKER_REGISTRY-}webapi
@@ -49,6 +49,6 @@ services:
       context: .
       dockerfile: src/Web.Api/Dockerfile
     ports:
-     - 5000:8080
-     - 5001:8081
+     - 127.0.0.1:5000:8080
+     - 127.0.0.1:5001:8081
 

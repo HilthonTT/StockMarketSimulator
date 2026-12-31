@@ -1,22 +1,35 @@
-﻿using System.Threading.RateLimiting;
+using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
+using StockMarketSimulator.ServiceDefaults;
 
 namespace Yarp.Proxy;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection ConfigureRateLimiter(this IServiceCollection services)
+    public static IServiceCollection ConfigureRateLimiter(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddRateLimiter(options =>
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-            options.AddTokenBucketLimiter("token-bucket", limiterOptions =>
-            {
-                limiterOptions.TokenLimit = 100;   // Maximum tokens (burst capacity)
-                limiterOptions.TokensPerPeriod = 50; // Refill rate (tokens per period)
-                limiterOptions.ReplenishmentPeriod = TimeSpan.FromSeconds(1); // Refilling interval
-            });
+            // How much one address may have in progress at once, WebSockets included: slow requests are cheap to
+            // open, so a request rate alone doesn't bound them.
+            int concurrentPerClient = configuration.GetValue("Connections:MaxPerClient", 100);
+
+            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
+                RateLimitPartition.GetConcurrencyLimiter(
+                    httpContext.Connection.RemoteIpAddress.ToRateLimitKey(),
+                    _ => new ConcurrencyLimiterOptions { PermitLimit = concurrentPerClient }));
+
+            // One bucket per client IP. A single shared bucket would let one client lock everyone else out.
+            options.AddPolicy("token-bucket", httpContext => RateLimitPartition.GetTokenBucketLimiter(
+                httpContext.Connection.RemoteIpAddress.ToRateLimitKey(),
+                _ => new TokenBucketRateLimiterOptions
+                {
+                    TokenLimit = 100,   // Maximum tokens (burst capacity)
+                    TokensPerPeriod = 50, // Refill rate (tokens per period)
+                    ReplenishmentPeriod = TimeSpan.FromSeconds(1),
+                }));
 
             options.OnRejected = async (context, cancellationToken) =>
             {
