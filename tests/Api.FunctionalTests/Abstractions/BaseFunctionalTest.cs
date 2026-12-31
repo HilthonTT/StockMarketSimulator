@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -59,10 +59,10 @@ public abstract class BaseFunctionalTest : IClassFixture<FunctionalTestWebAppFac
             UsersDbContext usersDbContext = scope.ServiceProvider.GetRequiredService<UsersDbContext>();
 
             // What VerifyEmailCommandHandler does, minus the domain event (welcome email, budget creation).
-            await usersDbContext.Database.ExecuteSqlInterpolatedAsync(
+            await usersDbContext.Database.ExecuteSqlAsync(
                 $"UPDATE users.users SET email_verified = true WHERE id = {userId}");
 
-            await usersDbContext.Database.ExecuteSqlInterpolatedAsync(
+            await usersDbContext.Database.ExecuteSqlAsync(
                 $"INSERT INTO users.role_user (roles_id, user_id) VALUES ({Role.Registered.Id}, {userId}) ON CONFLICT DO NOTHING");
         }
 

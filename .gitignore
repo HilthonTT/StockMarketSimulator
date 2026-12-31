@@ -401,3 +401,6 @@ FodyWeavers.xsd
 /.containers/db
 /.containers/queue/data
 /src/web-ui/src/package-lock.json
+/src/web-ui/.next
+/src/web-ui/.env
+/src/web-ui/next-env.d.ts

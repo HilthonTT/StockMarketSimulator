@@ -198,7 +198,7 @@ public sealed class PositionsTests : BaseFunctionalTest
         using IServiceScope scope = Factory.Services.CreateScope();
         StocksDbContext dbContext = scope.ServiceProvider.GetRequiredService<StocksDbContext>();
 
-        await dbContext.Database.ExecuteSqlInterpolatedAsync(
+        await dbContext.Database.ExecuteSqlAsync(
             $"UPDATE stocks.stocks SET price = {price} WHERE ticker = {ticker}");
     }
 }

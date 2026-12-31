@@ -1,28 +1,22 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <UserSecretsId>7a806a70-e332-426e-a4a8-de6b44235856</UserSecretsId>
     <!--
-      The AppHost runs with the DCP/dashboard packages restored by NuGet, not the Aspire CLI bundle,
-      so CI and contributors don't need the Aspire CLI installed. ASPIRE010 only reports that choice.
-      Set AspireUseCliBundle=true (and remove the suppression) once the CLI is part of the toolchain.
+      Aspire 17 takes DCP and the dashboard from the Aspire CLI bundle. DnxPinned runs the CLI version that
+      matches Aspire.Hosting.AppHost through the .NET SDK, so contributors and CI don't install anything.
     -->
-    <AspireUseCliBundle>false</AspireUseCliBundle>
-    <NoWarn>$(NoWarn);ASPIRE010</NoWarn>
-    <MSBuildWarningsAsMessages>$(MSBuildWarningsAsMessages);ASPIRE010</MSBuildWarningsAsMessages>
+    <AspireCliInvocationMode>DnxPinned</AspireCliInvocationMode>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Azure.Storage" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
     <PackageReference Include="Aspire.Hosting.RabbitMQ" />
     <PackageReference Include="Aspire.Hosting.Redis" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\Web.Api\Web.Api.csproj" />
-    <ProjectReference Include="..\Yarp.Proxy\Yarp.Proxy.csproj" />
   </ItemGroup>
 
 </Project>
