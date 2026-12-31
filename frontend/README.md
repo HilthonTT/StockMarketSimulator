@@ -11,7 +11,7 @@ bun run dev            # http://localhost:3000
 
 No `.env` is needed in development. The client calls the API at `http://localhost:5000` and uses a development-only auth secret. The API must be running (see [docs/getting-started.md](../docs/getting-started.md)).
 
-Production (including `bun run build && bun start` on your machine) requires `AUTH_SECRET` (`bunx auth secret`), and `AUTH_TRUST_HOST=true` behind a proxy. Override the API URL with `NEXT_PUBLIC_SERVER_URL`.
+Production (including `bun run build && bun start` on your machine) requires `AUTH_SECRET` (`bunx auth secret`), and `AUTH_TRUST_HOST=true` behind a proxy. Override the API URL with `NEXT_PUBLIC_SERVER_URL`; set `INTERNAL_SERVER_URL` as well if the server should reach the API over a private network.
 
 | Script | What it does |
 | --- | --- |
@@ -24,14 +24,15 @@ Production (including `bun run build && bun start` on your machine) requires `AU
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Dashboard: account value and chart, SIM 30 index, gainers/losers, news feed, holdings, recent activity |
+| `/` | Dashboard: account value and chart, daily challenges, SIM 30 index, gainers/losers, news feed, holdings, recent activity |
 | `/markets` | Index, top movers, the stock and crypto universe (sector filter, sparklines, day range), and search for any other symbol |
 | `/stocks/[ticker]` | 1D–3M chart, key stats, your position, Market / Limit / Stop order ticket, open orders, your trades |
 | `/portfolio` | Holdings at live prices, allocation donut, account value chart, day and total P&L |
 | `/orders` | Open, filled and rejected limit/stop orders, with cancel |
+| `/progress` | Level, streak, daily challenges, trading stats and achievements |
 | `/leaderboard` | Every trader ranked by account value |
-| `/transactions` | Trade history with ticker and date-range filters |
-| `/profile` | Username, password, avatar, banner, and Reset account |
+| `/transactions` | Trade history with realized profit, ticker and date-range filters |
+| `/profile` | Username, password, two-factor sign-in, avatar, banner, and Reset account |
 | `/about` | How the simulation works |
 | `/login`, `/register` | Authentication |
 
@@ -56,7 +57,7 @@ Key modules:
 - `market`: the single SignalR connection (`StockFeedProvider`), a zustand quote store and `useLiveQuote` / `useLiveQuotes`. Hub group subscriptions are reference-counted, so many components can show the same ticker without unsubscribing each other.
 - `portfolio`: `usePortfolio()` values positions at live prices and derives equity, P&L and allocation.
 - `transactions`: the order ticket (`TradeTicket`), the global trade dialog and the history page.
-- `shell`: sidebar, top bar, command search and ticker tape.
+- `shell`: header navigation, status bar with live prices, and command search.
 
 ## Environment
 

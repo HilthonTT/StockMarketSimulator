@@ -38,7 +38,7 @@ The front end inlines its public URLs at build time. Set these **repository vari
 | `NEXT_PUBLIC_SERVER_URL` | `https://api.example.com` |
 | `NEXT_PUBLIC_APP_URL` | `https://app.example.com` |
 
-The `frontend` container also needs `AUTH_SECRET` at runtime, and optionally `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`. The API container takes its usual configuration (connection strings, `Jwt:Secret`, `Stocks:ApiKey`).
+The `frontend` container also needs `AUTH_SECRET` at runtime, and optionally `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`. The API container takes its usual configuration (connection strings, `Jwt:Secret`, `TwoFactor:EncryptionKey`, `App:PublicWebUrl`, `Stocks:ApiKey`). To run both behind Cloudflare without opening a port, see [`deploy/edge`](../deploy/edge/README.md).
 
 Pushing uses the built-in `GITHUB_TOKEN`; no extra secrets are needed. New packages are private by default; change their visibility under the repository's **Packages** if needed.
 

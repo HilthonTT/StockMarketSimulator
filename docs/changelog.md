@@ -1,5 +1,43 @@
 # Changelog
 
+## Challenges, a new look and hardening
+
+### Upgrade checklist
+
+1. **Migrations** (automatic in Development; elsewhere apply them yourself or set `Database:ApplyMigrationsOnStartup`):
+   - `UsersDbContext`, `Add_Login_Lockout`: failed sign-in counter and lockout time on `users.users`.
+   - `UsersDbContext`, `AddTwoFactorAndPasswordReset`: two-factor columns on `users.users`, `users.recovery_codes` and `users.password_reset_tokens`.
+   - `BudgetingDbContext`, `Add_Progress_And_Realized_Profit`: `budgeting.progress_rewards` and `transactions.realized_profit`. Sales made before the upgrade show no profit.
+2. **Production needs its own `Jwt:Secret` and `TwoFactor:EncryptionKey`**, and `App:PublicWebUrl`. Startup fails without them or with the values from the repository.
+3. **Set `Cors:AllowedOrigins`** to the web client's origin, and list the Next.js server under `ForwardedHeaders`.
+4. New passwords need 8 characters (was 6). Existing ones keep working.
+
+### Features
+
+- **Progress:** three daily challenges, 14 achievements, levels and streaks (`GET users/{id}/progress`). Rewards are granted from the outbox after each trade, once each, and survive an account reset.
+- **Realized profit** on every sale, with win rate and best sale.
+- **Two-factor sign-in** with an authenticator app and recovery codes, and **password reset** by email.
+- **Cloudflare setup** in `deploy/edge` for network-level DDoS protection, plus connection limits in the API and the proxy.
+- **Redesigned web client:** black, white and gray only, with a new logo. Navigation moved from a sidebar to the header, and live prices to a status bar at the bottom. Gains and losses are told apart by sign, triangle and brightness.
+- Dependencies updated, including EF Core 11 and Aspire 17.
+
+### Bugs fixed
+
+| Bug | Fix |
+| --- | --- |
+| The API crashed at startup when both Sentry and an OTLP endpoint were configured | One OTLP exporter per signal |
+| "Recent activity" and History listed the oldest trades first | Newest first, with a matching cursor |
+| Orders beyond the 500 oldest pending ones never filled | Triggered orders are selected per ticker |
+| Startup rejected `EnableSensitiveDataLogging: false` | The validator no longer requires `true` |
+| Sessions ended when the access token expired | The client renews it with the refresh token |
+| Uploading a picture with an expired token reported success | The upload takes a fresh token |
+| Dates were rendered in the server's timezone first | Dates are rendered in the browser |
+| Live prices used one HTTP request per tick | SignalR now prefers WebSockets |
+
+### Security
+
+See [security notes](architecture.md#security-notes) for what is in place and [known issues](known-issues.md) for what isn't.
+
 ## .NET 11 upgrade and backend hardening
 
 ### Upgrade checklist

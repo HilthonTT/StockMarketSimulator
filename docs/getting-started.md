@@ -80,17 +80,22 @@ dotnet user-secrets set "Email:SmtpPassword" "<smtp password>"
 | Section | Purpose |
 | --- | --- |
 | `ConnectionStrings:stockmarketsimulator-*` | Database, Redis, blobs and RabbitMQ. Supplied by Aspire when you use the AppHost |
-| `Jwt` | Token signing secret, issuer, audience and lifetime |
+| `Jwt` | Token signing secret, issuer, audience and lifetime. The development secret in the repository is rejected in Production |
 | `Stocks:ApiUrl` / `Stocks:ApiKey` | Alpha Vantage endpoint and key. The key is never written to logs |
 | `Email` | SMTP settings for verification and confirmation emails. With `SenderEmail` or `SmtpPassword` empty, emails are written to the log instead |
 | `StockUpdateOptions` | Real-time feed: `UpdateIntervalInSeconds`, `MaxPercentageChange` per tick and `NewsEventsPerMinute` (see [price simulation](price-simulation.md)) |
 | `App:PublicApiUrl` | **Required.** Public base URL of the API, used to build email-verification links (`http://localhost:5000` in Development) |
+| `App:PublicWebUrl` | **Required.** Public base URL of the web client, used in password reset links (`http://localhost:3000` in Development) |
+| `TwoFactor:EncryptionKey` | **Required.** At least 32 random characters. Encrypts authenticator secrets; keep it, because changing it breaks two-factor sign-in for everyone who uses it |
+| `Connections` | `Max` and `MaxWebSockets` (5,000 each) per server; `MaxPerClient` (100) simultaneous requests per address through the proxy |
 | `Users:AutoVerifyEmail` | Verify new accounts immediately. `true` in Development only; never enable in production |
 | `MessageBroker:QueueName` | RabbitMQ queue for integration events |
 | `Blobs:ContainerName` | Azure Blob container for profile and banner pictures |
-| `Database` | EF retry count, command timeout, diagnostics flags |
+| `Database` | EF retry count, command timeout, diagnostics flags. `ApplyMigrationsOnStartup` applies migrations outside Development (off by default) |
+| `RateLimiting:AuthenticationPerMinute` | Sign-in, registration and password calls allowed per address and minute (20) |
+| `ForwardedHeaders` | `KnownProxies` / `KnownNetworks`: the proxies, including the Next.js server, whose `X-Forwarded-For` is believed |
 | `FeatureManagement` | One flag per API area (`UseV1StocksApi`, `UseV1UsersApi`, ...). A disabled flag returns 404 |
-| `Cors:AllowedOrigin` | Origin allowed in Development |
+| `Cors:AllowedOrigins` | Origins allowed to call the API from a browser (array, or `Cors:AllowedOrigin` for one) |
 | `Sentry:Dsn` | Optional error reporting |
 
 Options classes are validated with FluentValidation at start-up, so missing or invalid settings fail fast.

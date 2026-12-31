@@ -18,7 +18,8 @@ All NuGet versions live in [`Directory.Packages.props`](../Directory.Packages.pr
 - To bump a package, edit `Directory.Packages.props` only.
 - `CentralPackageTransitivePinningEnabled` is on, so a pin also applies when the package arrives transitively. `Microsoft.EntityFrameworkCore.Relational` is pinned for this reason; before, it caused MSB3277 version-conflict warnings.
 - ASP.NET Core and `Microsoft.Extensions.*` packages are on the **11.x** line to match the target framework.
-- **EF Core stays on 10.x** (10.0.15, plus `dotnet-ef` in `dotnet-tools.json`). The Npgsql provider for EF Core 11 is still a release candidate, and `EFCore.NamingConventions` / `EntityFrameworkCore.Exceptions` have no 11.x build yet. EF Core 10 runs on the .NET 11 runtime. Move EF Core, Npgsql and those two packages together once all of them ship 11.0.
+- **EF Core is on 11.x**, together with Npgsql, `EFCore.NamingConventions`, `EntityFrameworkCore.Exceptions` and `dotnet-ef` (`dotnet-tools.json`). Move these together.
+- **Security pins:** `Microsoft.Bcl.Cryptography` (GHSA-jhxf-6qff-p2jg) and `YamlDotNet` (GHSA-r5w3-c3gf-w53h) are only pinned to lift vulnerable transitive versions. Drop them once their parents ask for a fixed version.
 - **`Asp.Versioning.OpenApi` was removed.** It has no .NET 11 build and pins Microsoft.OpenApi 2.x, which conflicts with ASP.NET Core 11 (3.x). The API has one version, so Web.Api calls the built-in `AddOpenApi("v1")`. The versioned ApiExplorer still substitutes `v1` into the routes (covered by `OpenApiDocumentTests`). `AV0029`/`AV0030` are suppressed in `Web.Api.csproj` for this reason.
 
 Notable major upgrades and the code changes they required:
@@ -27,6 +28,8 @@ Notable major upgrades and the code changes they required:
 | --- | --- | --- | --- |
 | Quartz | 3.14 | 4.7 | `IJob.Execute` returns `ValueTask` and takes a `CancellationToken`. Typed `ScheduleJob<T>` registration. `SetJobData` became `UsingJobData`. Typed `JobDataMap` getters replaced (see `JobDataMapExtensions`) |
 | Aspire | 9.3 | 13.6 | AppHost uses `Sdk="Aspire.AppHost.Sdk/13.6.4"`. `Aspire.Hosting.AppHost` is implicit. `ExecuteCommandResult.ErrorMessage` became `Message` |
+| Aspire | 13.6 | 17.0 | AppHost uses `Microsoft.NET.Sdk` plus `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet`; `AddProject` became `AddDotnetProject`. The CLI bundle it needs is fetched through NuGet (`AspireCliInvocationMode=DnxPinned`), so nobody has to install the Aspire CLI |
+| EF Core / Npgsql | 10 | 11 | `ExecuteSqlInterpolatedAsync` became `ExecuteSqlAsync` in the tests |
 | Swashbuckle / Microsoft.OpenApi | 8 / 1.x | 10 / 2.x | Namespace `Microsoft.OpenApi`. Security requirements use `OpenApiSecuritySchemeReference`. `WithOpenApi()` removed from endpoints, since .NET 10 generates the metadata |
 | .NET / ASP.NET Core | 10 | 11 | Explicit `(decimal)double` casts now keep the exact binary value (`0.12` -> `0.1199999999999999955591079015`). Production paths round right after the cast; one test built its expected value that way and now uses strings |
 | Swashbuckle / Microsoft.OpenApi | 10 / 2.x | 11 / 3.x | No code changes |
@@ -37,7 +40,9 @@ Notable major upgrades and the code changes they required:
 
 Sentry tracing uses **`Sentry.OpenTelemetry.Exporter`** (the replacement for the obsolete `Sentry.OpenTelemetry` integration): `SentryOptions.UseOtlp()` in `Web.Api/Program.cs` and `AddSentryOtlpExporter(dsn)` in ServiceDefaults, both only when `Sentry:Dsn` is set. **`Asp.Versioning.OpenApi`** wires the built-in OpenAPI generator to API versioning.
 
-The backend builds with **zero warnings**. `ASPIRE010` (Aspire CLI bundle disabled) is suppressed in the AppHost on purpose; see [known issues](known-issues.md).
+ServiceDefaults registers the OTLP exporter once per signal. `UseOtlpExporter()` throws at startup when the Sentry exporter is registered as well, which happened under Aspire with a Sentry DSN set.
+
+The backend builds with **zero warnings**.
 
 ## Tools
 
@@ -61,7 +66,7 @@ dotnet ef --version
 | recharts | 2 | 3 | Custom tooltip typed with `TooltipContentProps` |
 | react-day-picker | 8 | 10 | `calendar.tsx` ported to v9+ class names and the `Chevron` component. `initialFocus` became `autoFocus` |
 | @trpc/* | 11.1 | 11.25 | Prefetching infinite queries needs `getNextPageParam`. Invalidation uses `infiniteQueryFilter` |
-| typescript | 5.8 | 6.0 | 7.x isn't supported by `typescript-eslint` yet |
+| typescript | 5.8 | 6.0 | 7.x isn't supported by `typescript-eslint` yet (it requires `<6.1`) |
 | react, @tanstack/*, lucide-react, motion, @microsoft/signalr, uuid, ... | | latest | No code changes |
 
 `next-auth` stays on the v5 beta (`5.0.0-beta.32`), because its `latest` npm tag still points at v4. The unused `chart.tsx`/`resizable.tsx` shadcn components were removed, along with `react-resizable-panels` and `@eslint/eslintrc`.

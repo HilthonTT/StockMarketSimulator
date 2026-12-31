@@ -113,3 +113,13 @@ The API is versioned as `api/v{version}`. `Asp.Versioning.OpenApi` produces one 
 - Blobs record the uploader in metadata (`owner_id`), and `DELETE files/{id}` only lets the owner delete.
 - The Alpha Vantage API key and search terms are stripped from HTTP logs.
 - Integration events are deserialised through an allow-list binder that accepts only `IIntegrationEvent` types.
+- **Sign-in:** ten failed attempts lock an account for 15 minutes. Unknown addresses, wrong passwords and locked accounts get the same answer, and unknown addresses still cost a password hash. Resending a verification email never says whether the account exists.
+- **Rate limits:** sign-in, registration and password calls are limited per address (20 a minute); everything else, including the hub handshake, per user or address.
+- **Two-factor sign-in:** optional, with any authenticator app (RFC 6238). The secret is encrypted with AES-GCM under `TwoFactor:EncryptionKey` and bound to its user. A code works once, and wrong codes count towards the same lockout as wrong passwords. Ten single-use recovery codes are stored as hashes. Turning it off takes the password and a code.
+- **Password reset:** the answer is the same whether or not the address has an account, and the lookup happens in a background job so timing doesn't tell either. The link works once, for 30 minutes; only its hash is stored, and the token sits in the URL fragment, which never reaches a server log. A reset ends every session and leaves two-factor sign-in on.
+- **Floods:** the API and the proxy bound the number of connections, slow headers and body size, and the proxy also bounds simultaneous requests per address. IPv6 callers are counted per /64 network. This keeps one server standing; absorbing a network flood is the job of the Cloudflare setup in [`deploy/edge`](../deploy/edge/README.md), where the server opens no ports at all.
+- **Tokens in the web client:** the access token (15 minutes) is readable by page scripts because the live feed needs it. The refresh token stays in the encrypted, http-only session cookie. `proxy.ts` renews the pair, and parallel requests share one renewal because refresh tokens are single-use.
+- **Browser:** the client sends a Content-Security-Policy with a per-request nonce, and both apps send `nosniff`, `X-Frame-Options: DENY` and a permissions policy. CORS allows only configured origins.
+- **SignalR hub:** requires sign-in, validates tickers, and caps messages at 4 KB and subscriptions at 100 per connection.
+- **Limits:** 6 MB request bodies, 15 seconds to send headers.
+- **Fail-safe defaults:** Production refuses the repository's JWT secret, detailed errors and `/health` details are for Development only, and Sentry gets no personal data.

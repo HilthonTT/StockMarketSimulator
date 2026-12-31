@@ -17,10 +17,12 @@
 
 - **A market that runs by itself:** 30 stocks and 10 crypto assets tick every second. Prices follow a GBM random walk with a shared market factor, a price-weighted **SIM 30** index and random **news events** that move prices. No API key needed.
 - **Real order types:** market, **limit** and **stop / stop-loss** orders. A background job fills them when the live price crosses the trigger.
-- **Portfolio tracking:** holdings at live prices, average cost, unrealized P&L, allocation, account value and history.
+- **Portfolio tracking:** holdings at live prices, average cost, realized and unrealized P&L, win rate, allocation, account value and history.
 - **Charts and quotes:** 1D / 1W / 1M / 3M OHLC history, day change against the previous close, open, day range, top gainers and losers.
+- **A reason to come back:** three daily challenges, 14 achievements, levels and trading streaks. They pay XP, never cash, so the leaderboard stays a measure of trading.
 - **Competition:** a [leaderboard](docs/images/leaderboard.png) of every trader by account value, plus an account reset to start over.
-- **Production-style backend:** Clean Architecture modules, CQRS, transactional outbox, RabbitMQ, optimistic concurrency, idempotent writes, rate limiting, OpenTelemetry.
+- **Production-style backend:** Clean Architecture modules, CQRS, transactional outbox, RabbitMQ, optimistic concurrency, idempotent writes, OpenTelemetry.
+- **Hardened by default:** two-factor sign-in, account lockout, per-user and per-address rate limits, nonce-based CSP, rotating refresh tokens. See [security notes](docs/architecture.md#security-notes), and [`deploy/edge`](deploy/edge/README.md) to run it behind Cloudflare.
 
 | Dashboard | Markets |
 | --- | --- |
@@ -29,6 +31,8 @@
 | ![Stock page](docs/images/stock.png) | ![Portfolio](docs/images/portfolio.png) |
 | **Crypto (24/7)** | **Limit and stop orders** |
 | ![Crypto asset page](docs/images/crypto.png) | ![Orders](docs/images/orders.png) |
+| **Challenges, levels and achievements** | **Leaderboard** |
+| ![Progress](docs/images/progress.png) | ![Leaderboard](docs/images/leaderboard.png) |
 
 ## Run it locally
 
@@ -70,12 +74,12 @@ flowchart LR
 | Module | Owns |
 | --- | --- |
 | **Stocks** | Market universe, the live price simulation, news, quotes, price history, search |
-| **Budgeting** | Cash, positions (average cost), trades, limit/stop orders and the fill job, account reset |
+| **Budgeting** | Cash, positions (average cost), trades, limit/stop orders and the fill job, challenges and achievements, account reset |
 | **Users** | Accounts, JWT and refresh tokens, permissions, profiles, followers, the leaderboard |
 
 Modules talk only through small `*.Api` contracts and integration events, and architecture tests enforce that.
 
-**Stack:** .NET 11, ASP.NET Core minimal APIs, EF Core 10 + Dapper, Quartz.NET, SignalR, .NET Aspire 13 · Next.js 16, React 19, tRPC, TanStack Query, Tailwind CSS 4, shadcn/ui, Recharts · xUnit, NetArchTest, Testcontainers.
+**Stack:** .NET 11, ASP.NET Core minimal APIs, EF Core 11 + Dapper, Quartz.NET, SignalR, .NET Aspire 17 · Next.js 16, React 19, tRPC, TanStack Query, Tailwind CSS 4, shadcn/ui, Recharts · xUnit, NetArchTest, Testcontainers.
 
 ## Tests
 
