@@ -27,6 +27,6 @@ internal sealed class PlaceOrderCommandValidator : AbstractValidator<PlaceOrderC
             .InclusiveBetween(1, 1_000_000).WithError(BudgetingValidationErrors.PlaceOrder.QuantityOutOfRange);
 
         RuleFor(x => x.TriggerPrice)
-            .GreaterThan(0).WithError(BudgetingValidationErrors.PlaceOrder.TriggerPriceMustBePositive);
+            .InclusiveBetween(0.0001m, 10_000_000m).WithError(BudgetingValidationErrors.PlaceOrder.TriggerPriceMustBePositive);
     }
 }

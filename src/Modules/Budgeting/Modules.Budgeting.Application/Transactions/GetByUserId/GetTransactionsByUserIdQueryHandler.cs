@@ -1,4 +1,4 @@
-﻿using Application.Abstractions.Authentication;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Contracts.Common;
 using Microsoft.EntityFrameworkCore;
@@ -46,16 +46,16 @@ internal sealed class GetTransactionsByUserIdQueryHandler(
 
         transactionQuery = transactionQuery
             .Where(t => t.UserId == request.UserId)
-            .OrderBy(t => t.Id);
+            // Newest first. Ids are version 7 UUIDs, so they sort by creation time.
+            .OrderByDescending(t => t.Id);
 
         if (request.Cursor is not null)
         {
-            transactionQuery = transactionQuery.Where(t => t.Id > request.Cursor);
+            transactionQuery = transactionQuery.Where(t => t.Id < request.Cursor);
         }
 
         IQueryable<TransactionResponse> transactionResponsesQuery = transactionQuery
             .Take(request.PageSize + 1)
-            .OrderBy(t => t.Id)
             .Select(t => new TransactionResponse(
                 t.Id,
                 t.UserId,
@@ -64,6 +64,7 @@ internal sealed class GetTransactionsByUserIdQueryHandler(
                 t.Money.Currency.Code,
                 t.Type.Id,
                 t.Quantity,
+                t.RealizedProfit,
                 t.CreatedOnUtc,
                 t.ModifiedOnUtc));
 

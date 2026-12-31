@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Modules.Budgeting.Domain.Entities;
 using Modules.Budgeting.Domain.Enums;
@@ -28,7 +28,9 @@ internal sealed class TransactionConfiguration : IEntityTypeConfiguration<Transa
             .HasMethod("GIN")
             .IsTsVectorExpressionIndex("english");
 
-        builder.HasIndex(x => x.UserId);
+        builder.Property(x => x.RealizedProfit).HasPrecision(18, 2);
+
+        builder.HasIndex(x => new { x.UserId, x.CreatedOnUtc });
 
         builder.Ignore(x => x.TotalAmount);
     }

@@ -26,6 +26,8 @@ public static class DependencyInjection
             .WithScopedLifetime());
 
         services.AddScoped<Trading.TradeExecutor>();
+        services.AddScoped<Progress.ProgressStore>();
+        services.AddScoped<Progress.ProgressEvaluator>();
 
         services.AddValidatorsFromAssembly(BudgetingApplicationAssembly.Instance, includeInternalTypes: true);
 

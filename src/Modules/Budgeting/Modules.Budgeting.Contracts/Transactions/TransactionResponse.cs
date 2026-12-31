@@ -1,4 +1,4 @@
-﻿namespace Modules.Budgeting.Contracts.Transactions;
+namespace Modules.Budgeting.Contracts.Transactions;
 
 public sealed record TransactionResponse(
     Guid Id, 
@@ -8,5 +8,6 @@ public sealed record TransactionResponse(
     string CurrencyCode,
     int Type, 
     int Quantity,
+    decimal? RealizedProfit,
     DateTime CreatedOnUtc,
     DateTime? ModifiedOnUtc);

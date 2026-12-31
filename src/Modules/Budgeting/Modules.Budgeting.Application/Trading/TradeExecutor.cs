@@ -105,12 +105,15 @@ internal sealed class TradeExecutor(
             return transactionResult;
         }
 
+        decimal costBefore = position.TotalCost;
         Result positionResult = position.Sell(quantity);
         if (positionResult.IsFailure)
         {
             // Unreachable after the checks above; fail loudly rather than persist cash without the share removal.
             throw new DomainException(positionResult.Error);
         }
+
+        transactionResult.Value.RecordSaleCost(costBefore - position.TotalCost);
 
         transactionRepository.Insert(transactionResult.Value);
 

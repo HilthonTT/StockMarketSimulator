@@ -6,6 +6,7 @@ using Api.FunctionalTests.Extensions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Modules.Budgeting.Contracts.Positions;
+using Modules.Budgeting.Contracts.Progress;
 using Modules.Budgeting.Contracts.Transactions;
 using Modules.Budgeting.Domain.Entities;
 using Modules.Budgeting.Domain.Errors;
@@ -50,6 +51,50 @@ public sealed class PositionsTests : BaseFunctionalTest
             await client.GetFromJsonAsync<PurchasedStockTickersResponse>($"api/v1/users/{userId}/purchased-stock-tickers");
         Assert.NotNull(purchased);
         Assert.Contains(ticker, purchased.Tickers);
+    }
+
+    [Fact]
+    public async Task Trades_Should_RecordProfit_ListNewestFirst_AndEarnXp()
+    {
+        (Guid userId, var tokens) = await RegisterAndLoginAsync();
+        await CreateBudgetAsync(userId);
+        string ticker = await CreateStockAsync(100m);
+        HttpClient client = CreateAuthenticatedClient(tokens.AccessToken);
+
+        await TradeAsync(client, "buy", userId, ticker, 2);
+        await SetStockPriceAsync(ticker, 160m);
+        await TradeAsync(client, "sell", userId, ticker, 2);
+
+        using JsonDocument page = JsonDocument.Parse(
+            await client.GetStringAsync($"api/v1/users/{userId}/transactions?pageSize=1"));
+        JsonElement newest = page.RootElement.GetProperty("data")[0];
+        Assert.Equal(120m, newest.GetProperty("realizedProfit").GetDecimal());
+
+        string cursor = page.RootElement.GetProperty("cursor").GetString()!;
+        using JsonDocument second = JsonDocument.Parse(
+            await client.GetStringAsync($"api/v1/users/{userId}/transactions?pageSize=1&cursor={cursor}"));
+        Assert.Equal(JsonValueKind.Null, second.RootElement.GetProperty("data")[0].GetProperty("realizedProfit").ValueKind);
+
+        // Rewards come through the outbox, a few seconds after the trade.
+        ProgressResponse progress = null!;
+        for (int attempt = 0; attempt < 40; attempt++)
+        {
+            progress = (await client.GetFromJsonAsync<ProgressResponse>($"api/v1/users/{userId}/progress"))!;
+            if (progress.Achievements.Any(a => a.Code == "big-win" && a.UnlockedOnUtc is not null))
+            {
+                break;
+            }
+
+            await Task.Delay(500);
+        }
+
+        Assert.Equal(
+            ["first-trade", "first-profit", "big-win"],
+            progress.Achievements.Where(a => a.UnlockedOnUtc is not null).Select(a => a.Code));
+        Assert.Equal(1, progress.StreakDays);
+        Assert.Equal(1m, progress.Stats.WinRate);
+        Assert.Equal(120m, progress.Stats.RealizedProfit);
+        Assert.True(progress.Xp >= 235 && progress.Level >= 2);
     }
 
     [Fact]

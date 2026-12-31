@@ -1,4 +1,4 @@
-﻿using Modules.Budgeting.Domain.DomainEvents;
+using Modules.Budgeting.Domain.DomainEvents;
 using Modules.Budgeting.Domain.Enums;
 using Modules.Budgeting.Domain.ValueObjects;
 using SharedKernel;
@@ -56,7 +56,21 @@ public sealed class Transaction : Entity, IAuditable
 
     public DateTime? ModifiedOnUtc { get; set; }
 
+    /// <summary>For sales: proceeds minus the average cost of the shares sold. Null for purchases.</summary>
+    public decimal? RealizedProfit { get; private set; }
+
     public decimal TotalAmount => Money.Amount * Quantity;
+
+    /// <summary>Records what a sale earned over the average cost of the shares sold.</summary>
+    public void RecordSaleCost(decimal costOfSharesSold)
+    {
+        if (Type != TransactionType.Income)
+        {
+            throw new InvalidOperationException("Only sales realize a profit.");
+        }
+
+        RealizedProfit = Math.Round(TotalAmount - costOfSharesSold, 2);
+    }
 
     public static Result<Transaction> Create(
         Budget budget, 

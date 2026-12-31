@@ -19,6 +19,8 @@ public sealed class BudgetingDbContext(DbContextOptions<BudgetingDbContext> opti
 
     public DbSet<Order> Orders { get; set; }
 
+    public DbSet<ProgressReward> ProgressRewards { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(BudgetingDbContext).Assembly);
