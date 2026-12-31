@@ -88,3 +88,8 @@ export function parseUtc(value: string | Date): Date {
 
   return new Date(/[zZ]|[+-]\d{2}:?\d{2}$/.test(value) ? value : `${value}Z`);
 }
+
+const indexFormatter = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Index points: like a price, without the currency. */
+export const formatIndex = (value: number) => indexFormatter.format(value);

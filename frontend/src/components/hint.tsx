@@ -22,7 +22,7 @@ export const Hint = ({ label, children, side, align }: HintProps) => {
         <TooltipContent
           side={side}
           align={align}
-          className="bg-black text-white border border-white/5"
+          className="border bg-popover text-popover-foreground"
         >
           <p className="font-medium text-xs">{label}</p>
         </TooltipContent>

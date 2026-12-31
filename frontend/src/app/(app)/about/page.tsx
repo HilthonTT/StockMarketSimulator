@@ -8,6 +8,7 @@ import {
   MessageSquareIcon,
   NewspaperIcon,
   ShoppingCartIcon,
+  TargetIcon,
   TrophyIcon,
 } from "lucide-react";
 
@@ -46,6 +47,11 @@ const SECTIONS = [
     body: "Market orders fill right away at the live price. Limit orders wait for a better price (buy at or below, sell at or above your limit). Stop orders trigger on a move: a stop-loss sells when the price falls to your stop. Triggered orders fill at the market price, with no fees and whole units only.",
   },
   {
+    icon: TargetIcon,
+    title: "Challenges and levels",
+    body: "Three new challenges every day, plus achievements to unlock, earn XP that raises your level. Trade on consecutive days to build a streak. XP never turns into cash.",
+  },
+  {
     icon: TrophyIcon,
     title: "Performance and the leaderboard",
     body: "Your portfolio is valued at live prices: day change against the previous close, unrealized P&L against your average cost, and all-time return against your starting cash. The leaderboard ranks every trader by account value.",
@@ -55,7 +61,6 @@ const SECTIONS = [
 const SHORTCUTS = [
   { keys: "Ctrl / ⌘ + K", action: "Search assets and pages" },
   { keys: "/", action: "Search assets and pages" },
-  { keys: "Ctrl / ⌘ + B", action: "Collapse or expand the sidebar" },
 ];
 
 const Page = () => {

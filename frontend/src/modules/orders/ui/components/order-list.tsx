@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { format } from "date-fns";
 import { LoaderIcon, XIcon } from "lucide-react";
 
-import { cn, formatCurrency, formatNumber, parseUtc } from "@/lib/utils";
+import { cn, formatCurrency, formatNumber } from "@/lib/utils";
 import { assetHref, displaySymbol } from "@/lib/assets";
+import { LocalTime } from "@/components/local-time";
 import { AssetIcon } from "@/components/asset-icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,9 +16,9 @@ import { fillCondition, useCancelOrder } from "../../hooks/use-orders";
 
 const STATUS_STYLES: Record<OrderStatus, string> = {
   pending: "bg-primary/15 text-primary border-primary/30",
-  filled: "bg-gain/15 text-gain border-gain/30",
+  filled: "bg-primary text-primary-foreground border-transparent",
   cancelled: "bg-muted text-muted-foreground",
-  rejected: "bg-loss/15 text-loss border-loss/30",
+  rejected: "text-muted-foreground line-through",
 };
 
 export const OrderStatusBadge = ({ status }: { status: OrderStatus }) => (
@@ -41,7 +41,7 @@ export const OrderList = ({ orders, hideTicker = false }: OrderListProps) => {
   return (
     <Table>
       <TableHeader>
-        <TableRow className="bg-muted/50 hover:bg-muted/50">
+        <TableRow className="hover:bg-transparent">
           <TableHead className="pl-4">Placed</TableHead>
           {!hideTicker && <TableHead>Asset</TableHead>}
           <TableHead>Order</TableHead>
@@ -56,15 +56,14 @@ export const OrderList = ({ orders, hideTicker = false }: OrderListProps) => {
       </TableHeader>
       <TableBody>
         {orders.map((order) => {
-          const createdOn = parseUtc(order.createdOnUtc);
           const isCancelling = cancel.isPending && cancel.variables?.orderId === order.id;
 
           return (
             <TableRow key={order.id}>
               <TableCell className="pl-4">
                 <div className="flex flex-col">
-                  <span>{format(createdOn, "MMM d")}</span>
-                  <span className="num text-xs text-muted-foreground">{format(createdOn, "HH:mm:ss")}</span>
+                  <LocalTime value={order.createdOnUtc} pattern="MMM d" />
+                  <LocalTime value={order.createdOnUtc} pattern="HH:mm:ss" className="num text-xs text-muted-foreground" />
                 </div>
               </TableCell>
               {!hideTicker && (
@@ -77,7 +76,7 @@ export const OrderList = ({ orders, hideTicker = false }: OrderListProps) => {
               )}
               <TableCell>
                 <div className="flex flex-col">
-                  <span className={cn("font-medium capitalize", order.side === "buy" ? "text-gain" : "text-loss")}>
+                  <span className="font-medium capitalize">
                     {order.type} {order.side}
                   </span>
                   <span className="text-xs text-muted-foreground">
@@ -103,7 +102,7 @@ export const OrderList = ({ orders, hideTicker = false }: OrderListProps) => {
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-8 text-muted-foreground hover:text-loss"
+                    className="h-8 text-muted-foreground hover:text-foreground"
                     disabled={isCancelling}
                     onClick={() => cancel.mutate({ orderId: order.id })}
                     aria-label={`Cancel ${order.type} ${order.side} order for ${order.ticker}`}

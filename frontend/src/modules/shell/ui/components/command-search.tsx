@@ -38,14 +38,14 @@ export const CommandSearchTrigger = ({ className }: { className?: string }) => {
       variant="outline"
       onClick={() => setOpen(true)}
       className={cn(
-        "h-9 justify-start gap-2 text-sm font-normal text-muted-foreground shadow-none sm:w-64 lg:w-80",
+        "h-9 justify-start gap-2 text-sm font-normal text-muted-foreground max-xl:size-9 max-xl:justify-center max-xl:border-transparent max-xl:px-0 xl:w-48",
         className
       )}
       aria-label="Search stocks and crypto"
     >
       <SearchIcon className="size-4" />
-      <span className="hidden sm:inline">Search stocks & crypto…</span>
-      <kbd className="pointer-events-none ml-auto hidden select-none items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium sm:inline-flex">
+      <span className="hidden xl:inline">Search…</span>
+      <kbd className="pointer-events-none ml-auto hidden select-none items-center gap-0.5 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium xl:inline-flex">
         Ctrl K
       </kbd>
     </Button>

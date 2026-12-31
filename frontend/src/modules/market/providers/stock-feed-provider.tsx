@@ -1,14 +1,13 @@
 "use client";
 
 import {
-  HttpTransportType,
   HubConnection,
   HubConnectionBuilder,
   HubConnectionState,
   LogLevel,
 } from "@microsoft/signalr";
 import { createContext, useCallback, useEffect, useMemo, useRef } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import type { MarketNewsItem, StockPriceUpdate } from "@/modules/stocks/types";
@@ -43,7 +42,10 @@ export const StockFeedContext = createContext<StockFeedContextValue | null>(null
  */
 export const StockFeedProvider = ({ children }: { children: React.ReactNode }) => {
   const trpc = useTRPC();
+  const queryClient = useQueryClient();
   const { data: jwt } = useQuery(trpc.auth.getJwt.queryOptions());
+  // Not the token itself: a renewed token must not tear down a working connection.
+  const isSignedIn = !!jwt;
 
   const connectionRef = useRef<HubConnection | null>(null);
   const subscriberCounts = useRef(new Map<string, number>());
@@ -62,7 +64,7 @@ export const StockFeedProvider = ({ children }: { children: React.ReactNode }) =
   }, [positions, watchlist]);
 
   useEffect(() => {
-    if (!jwt) {
+    if (!isSignedIn) {
       return;
     }
 
@@ -70,8 +72,9 @@ export const StockFeedProvider = ({ children }: { children: React.ReactNode }) =
 
     const connection = new HubConnectionBuilder()
       .withUrl(`${SERVER_URL}${SIGNALR_HUB_PATH}`, {
-        accessTokenFactory: () => jwt,
-        transport: HttpTransportType.LongPolling,
+        // Asked again on every (re)connect, by which time the first token may have expired.
+        accessTokenFactory: async () =>
+          (await queryClient.fetchQuery(trpc.auth.getJwt.queryOptions(undefined, { staleTime: 0 }))) ?? "",
       })
       .configureLogging(LogLevel.Warning)
       .withAutomaticReconnect()
@@ -133,7 +136,7 @@ export const StockFeedProvider = ({ children }: { children: React.ReactNode }) =
       setStatus("idle");
       void connection.stop();
     };
-  }, [jwt, push, addNews, setStatus]);
+  }, [isSignedIn, queryClient, trpc, push, addNews, setStatus]);
 
   const subscribe = useCallback((rawTicker: string) => {
     const ticker = normalizeTicker(rawTicker);

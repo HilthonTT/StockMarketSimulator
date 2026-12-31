@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import type { TRPC_ERROR_CODE_KEY } from "@trpc/server/rpc";
 
-import { SERVER_URL } from "@/constants";
+import { API_URL } from "@/constants";
 import { ProblemDetails } from "@/types";
 
 interface FetchFromApiOptions {
@@ -64,7 +64,7 @@ export async function fetchFromApi<T>({
   headers,
   throwOnNotFound = false,
 }: FetchFromApiOptions): Promise<T | null> {
-  let url = `${SERVER_URL}${path}`;
+  let url = `${API_URL}${path}`;
 
   if (queryParams) {
     const params = new URLSearchParams();
@@ -127,6 +127,7 @@ export async function fetchFromApi<T>({
     throw new TRPCError({
       code: STATUS_TO_TRPC_CODE[response.status] ?? "INTERNAL_SERVER_ERROR",
       message: getProblemMessage(problem, response.status),
+      cause: problem,
     });
   }
 

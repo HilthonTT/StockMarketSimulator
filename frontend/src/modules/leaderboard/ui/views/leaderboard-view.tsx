@@ -25,16 +25,16 @@ export const LeaderboardView = () => (
       title="Leaderboard"
       description={`Every trader starts with ${formatCurrency(STARTING_CASH)}. Ranked by account value: cash plus holdings at live prices.`}
     />
-    <QueryBoundary fallback={<Skeleton className="h-[520px] w-full rounded-xl" />} errorTitle="Couldn't load the leaderboard">
+    <QueryBoundary fallback={<Skeleton className="h-[520px] w-full rounded-lg" />} errorTitle="Couldn't load the leaderboard">
       <Leaderboard />
     </QueryBoundary>
   </>
 );
 
 const PODIUM_STYLES = [
-  { icon: CrownIcon, ring: "ring-amber-400/60", text: "text-amber-400", label: "1st" },
-  { icon: MedalIcon, ring: "ring-slate-300/60", text: "text-slate-300", label: "2nd" },
-  { icon: MedalIcon, ring: "ring-orange-400/60", text: "text-orange-400", label: "3rd" },
+  { icon: CrownIcon, text: "text-foreground", label: "1st" },
+  { icon: MedalIcon, text: "text-foreground", label: "2nd" },
+  { icon: MedalIcon, text: "text-muted-foreground", label: "3rd" },
 ];
 
 const Leaderboard = () => {
@@ -67,7 +67,7 @@ const Leaderboard = () => {
           return (
             <Card
               key={entry.userId}
-              className={cn("gap-3 ring-1 ring-inset", style.ring, entry.userId === myId && "bg-primary/5")}
+              className={cn("gap-3", entry.userId === myId && "bg-secondary")}
             >
               <CardHeader>
                 <CardDescription className={cn("flex items-center gap-1.5 font-semibold", style.text)}>
@@ -80,7 +80,7 @@ const Leaderboard = () => {
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="num text-2xl font-bold">{formatCurrency(entry.accountValue)}</p>
+                <p className="num text-xl font-semibold">{formatCurrency(entry.accountValue)}</p>
                 <PercentChange ratio={entry.returnPercent} className="num text-sm" />
               </CardContent>
             </Card>
@@ -93,7 +93,7 @@ const Leaderboard = () => {
       <Card className="gap-0 overflow-hidden py-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
+            <TableRow className="hover:bg-transparent">
               <TableHead className="w-16 pl-4">Rank</TableHead>
               <TableHead>Trader</TableHead>
               <TableHead className="text-right">Account value</TableHead>
@@ -115,7 +115,7 @@ const Leaderboard = () => {
 };
 
 const Row = ({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) => (
-  <TableRow className={cn(isMe && "bg-primary/10 hover:bg-primary/15")} aria-current={isMe ? "true" : undefined}>
+  <TableRow className={cn(isMe && "bg-secondary hover:bg-secondary")} aria-current={isMe ? "true" : undefined}>
     <TableCell className="num pl-4 font-semibold">#{entry.rank}</TableCell>
     <TableCell className="font-medium">
       <span className="flex items-center gap-2">
@@ -136,10 +136,10 @@ const Row = ({ entry, isMe }: { entry: LeaderboardEntry; isMe: boolean }) => (
 );
 
 const MyRank = ({ entry }: { entry: LeaderboardEntry }) => (
-  <Card className="flex-row items-center justify-between gap-4 bg-primary/5 px-6">
+  <Card className="flex-row items-center justify-between gap-4 px-5">
     <div>
       <p className="text-sm text-muted-foreground">Your rank</p>
-      <p className="num text-2xl font-bold">#{formatNumber(entry.rank)}</p>
+      <p className="num text-xl font-semibold">#{formatNumber(entry.rank)}</p>
     </div>
     <div className="text-right">
       <p className="num text-lg font-semibold">{formatCurrency(entry.accountValue)}</p>

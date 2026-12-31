@@ -21,7 +21,8 @@ const avatarVariants = cva("", {
 });
 
 interface UserAvatarProps extends VariantProps<typeof avatarVariants> {
-  imageUrl: string;
+  /** Without one, the first letter of the name is shown. */
+  imageUrl?: string;
   name: string;
   className?: string;
   onClick?: () => void;
@@ -42,7 +43,7 @@ export const UserAvatar = ({
       onClick={onClick}
     >
       <AvatarImage src={imageUrl} alt={name} />
-      <AvatarFallback>{fallback}</AvatarFallback>
+      <AvatarFallback className="bg-secondary font-semibold">{fallback}</AvatarFallback>
     </Avatar>
   );
 };

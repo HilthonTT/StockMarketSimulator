@@ -47,23 +47,23 @@ export const TickerTape = () => {
   const loop = shouldScroll ? [...items, ...items] : items;
 
   return (
-    <div className="relative overflow-hidden border-b bg-card/60" aria-label="Live prices">
+    <div className="relative min-w-0 flex-1 overflow-hidden" aria-label="Live prices">
       <div
         className={
           shouldScroll
-            ? "flex w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]"
-            : "flex flex-wrap"
+            ? "flex h-full w-max animate-marquee hover:[animation-play-state:paused] focus-within:[animation-play-state:paused]"
+            : "flex h-full"
         }
       >
         {loop.map((quote, index) => (
           <Link
             key={`${quote.ticker}-${index}`}
             href={assetHref(quote.ticker)}
-            className="flex items-center gap-2 border-r px-4 py-1.5 text-xs hover:bg-muted"
+            className="flex items-center gap-2 px-4 hover:bg-muted"
             aria-hidden={index >= items.length ? true : undefined}
             tabIndex={index >= items.length ? -1 : undefined}
           >
-            <span className="font-semibold">{displaySymbol(quote.ticker)}</span>
+            <span className="font-medium">{displaySymbol(quote.ticker)}</span>
             <span className="num">{formatCurrency(quote.price)}</span>
             <PercentChange ratio={quote.changePercent} className="num" />
           </Link>

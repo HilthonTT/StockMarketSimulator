@@ -21,7 +21,7 @@ export const OrdersView = () => (
       title="Orders"
       description="Limit and stop orders wait here until the live price reaches your trigger, then fill at the market price."
     />
-    <QueryBoundary fallback={<Skeleton className="h-[420px] w-full rounded-xl" />} errorTitle="Couldn't load your orders">
+    <QueryBoundary fallback={<Skeleton className="h-[420px] w-full rounded-lg" />} errorTitle="Couldn't load your orders">
       <Orders />
     </QueryBoundary>
   </>

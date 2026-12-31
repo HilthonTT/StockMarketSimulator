@@ -5,6 +5,7 @@ import {
   InfoIcon,
   LayoutDashboardIcon,
   ReceiptTextIcon,
+  TargetIcon,
   TrophyIcon,
   UserIcon,
   type LucideIcon,
@@ -23,6 +24,7 @@ export const tradingNav: NavItem[] = [
   { title: "Portfolio", href: "/portfolio", icon: BriefcaseBusinessIcon, description: "Your holdings and returns" },
   { title: "Orders", href: "/orders", icon: ClipboardListIcon, description: "Open limit and stop orders" },
   { title: "History", href: "/transactions", icon: ReceiptTextIcon, description: "Every trade you've made" },
+  { title: "Progress", href: "/progress", icon: TargetIcon, description: "Level, challenges and achievements" },
   { title: "Leaderboard", href: "/leaderboard", icon: TrophyIcon, description: "Top traders by account value" },
 ];
 

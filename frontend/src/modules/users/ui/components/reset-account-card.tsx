@@ -45,9 +45,9 @@ export const ResetAccountCard = () => {
   );
 
   return (
-    <Card className="border-loss/40">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-loss">Danger zone</CardTitle>
+        <CardTitle>Start over</CardTitle>
         <CardDescription>
           Reset your account to start over with {formatCurrency(STARTING_CASH)}. Your positions and trade history are
           deleted and open orders are cancelled. This can&apos;t be undone.
@@ -56,7 +56,7 @@ export const ResetAccountCard = () => {
       <CardContent>
         <AlertDialog open={open} onOpenChange={setOpen}>
           <AlertDialogTrigger asChild>
-            <Button variant="outline" className="border-loss/50 text-loss hover:bg-loss/10 hover:text-loss">
+            <Button variant="outline">
               <RotateCcwIcon /> Reset account
             </Button>
           </AlertDialogTrigger>
@@ -71,7 +71,6 @@ export const ResetAccountCard = () => {
             <AlertDialogFooter>
               <AlertDialogCancel disabled={reset.isPending}>Keep my account</AlertDialogCancel>
               <AlertDialogAction
-                className="bg-loss text-white hover:bg-loss/90"
                 disabled={reset.isPending}
                 onClick={(event) => {
                   // Keep the dialog open until the request finishes.

@@ -3,6 +3,10 @@ import { jwtDecode } from "jwt-decode";
 
 import authConfig from "./auth.config";
 import { JWT_INVALID_ERROR } from "./constants";
+import { refreshTokens } from "./server/refresh";
+
+/** Access tokens live 15 minutes; renew them a little early so requests never carry an expired one. */
+const REFRESH_WINDOW_SECONDS = 120;
 
 function getExpiry(accessToken: string | undefined) {
   if (!accessToken) {
@@ -41,12 +45,24 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
       const exp = getExpiry(token.accessToken);
 
-      // No API token (e.g. an OAuth sign-in that never reached the API) or an expired one.
-      if (!exp || exp < now) {
+      // Never reached the API (no token at all).
+      if (!exp) {
         return null;
       }
 
-      return token;
+      if (exp - now > REFRESH_WINDOW_SECONDS) {
+        return token;
+      }
+
+      const refreshed = token.refreshToken ? await refreshTokens(token.refreshToken) : null;
+
+      if (refreshed) {
+        token.accessToken = refreshed.accessToken;
+        token.refreshToken = refreshed.refreshToken;
+        return token;
+      }
+
+      return exp > now ? token : null;
     },
 
     session({ session, token }) {
@@ -55,7 +71,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
       const exp = getExpiry(token.accessToken);
 
       session.accessToken = token.accessToken;
-      session.refreshToken = token.refreshToken;
+      // The refresh token stays in the encrypted, http-only cookie. Sessions are readable by page scripts.
       session.expiresAt = token.expiresAt;
       session.user = {
         ...session.user,
@@ -72,5 +88,3 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   session: { strategy: "jwt" },
   ...authConfig,
 });
-
-export { auth as middleware };

@@ -20,6 +20,8 @@ const tickerSchema = z
   .trim()
   .min(1)
   .max(12)
+  // Goes into an API path: ".." would survive encodeURIComponent and climb out of /stocks/.
+  .regex(/^[A-Za-z0-9][A-Za-z0-9.-]*$/, "Invalid ticker")
   .transform((ticker) => ticker.toUpperCase());
 
 /** Fills day statistics the API may omit (e.g. older servers) so the UI can rely on them. */

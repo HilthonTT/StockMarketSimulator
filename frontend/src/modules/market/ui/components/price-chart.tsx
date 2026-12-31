@@ -29,7 +29,7 @@ interface PriceChartProps {
   history: PricePoint[] | undefined;
   /** Dashed horizontal levels, e.g. the previous close or the user's average cost. */
   references?: ReferenceLevel[];
-  /** Colour the line against this value (defaults to the first point). */
+  /** Compare against this value (defaults to the first point). */
   baselineValue?: number;
   range?: HistoryRange;
   height?: number;
@@ -85,7 +85,7 @@ const ChartTooltip = ({
   );
 };
 
-/** Area chart of a price series, coloured green/red against its baseline. */
+/** Area chart of a price series, compared with its baseline in the tooltip. */
 export const PriceChart = ({
   history,
   references = [],
@@ -123,7 +123,7 @@ export const PriceChart = ({
 
   const baseline = baselineValue ?? history[0].price;
   const last = history[history.length - 1].price;
-  const color = last >= baseline ? "var(--gain)" : "var(--loss)";
+  const color = "var(--foreground)";
   const levels = references.map((reference) => reference.value);
 
   return (
@@ -140,7 +140,7 @@ export const PriceChart = ({
         >
           <defs>
             <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={color} stopOpacity={0.28} />
+              <stop offset="0%" stopColor={color} stopOpacity={0.14} />
               <stop offset="100%" stopColor={color} stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -207,7 +207,7 @@ export const PriceChart = ({
             type="monotone"
             dataKey="price"
             stroke={color}
-            strokeWidth={2}
+            strokeWidth={1.75}
             fill={`url(#${gradientId})`}
             isAnimationActive={false}
             dot={false}

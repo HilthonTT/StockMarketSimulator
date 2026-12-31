@@ -38,7 +38,7 @@ export const RegisterFormSection = () => {
           <MailCheckIcon className="size-6" aria-hidden="true" />
         </div>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-bold">Check your inbox</h1>
+          <h1 className="text-3xl font-semibold tracking-tight">Check your inbox</h1>
           <p className="text-sm text-muted-foreground">
             We sent a verification link to <span className="font-medium text-foreground">{registeredEmail}</span>.
             Verify your email, then log in to start trading.
@@ -54,7 +54,7 @@ export const RegisterFormSection = () => {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Create your account</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Create your account</h1>
         <p className="text-sm text-muted-foreground">Free, and no real money involved.</p>
       </div>
 
@@ -103,7 +103,7 @@ export const RegisterFormSection = () => {
                   <Input {...field} type="password" autoComplete="new-password" disabled={register.isPending} />
                 </FormControl>
                 <FormDescription>
-                  At least 6 characters with upper and lower case letters, a number and a symbol.
+                  At least 8 characters with upper and lower case letters, a number and a symbol.
                 </FormDescription>
                 <FormMessage />
               </FormItem>

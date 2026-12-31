@@ -3,6 +3,7 @@ import { budgetsRouter } from "@/modules/budgets/server/procedures";
 import { leaderboardRouter } from "@/modules/leaderboard/server/procedures";
 import { ordersRouter } from "@/modules/orders/server/procedures";
 import { portfolioRouter } from "@/modules/portfolio/server/procedures";
+import { progressRouter } from "@/modules/progress/server/procedures";
 import { shortenRouter } from "@/modules/shorten/server/procedures";
 import { stocksRouter } from "@/modules/stocks/server/procedures";
 import { transactionsRouter } from "@/modules/transactions/server/procedures";
@@ -20,6 +21,7 @@ export const appRouter = createTRPCRouter({
   portfolio: portfolioRouter,
   orders: ordersRouter,
   leaderboard: leaderboardRouter,
+  progress: progressRouter,
 });
 
 // export type definition of API

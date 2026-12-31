@@ -1,53 +1,37 @@
 "use client";
 
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
 import { NewspaperIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 
 import type { MarketIndex } from "@/modules/stocks/types";
 
-import { cn, formatCurrency, formatPercent, parseUtc } from "@/lib/utils";
+import { cn, formatCurrency, formatIndex } from "@/lib/utils";
 import { assetHref, displaySymbol } from "@/lib/assets";
 import { AssetIcon } from "@/components/asset-icon";
+import { LocalTime } from "@/components/local-time";
 import { Sparkline } from "@/components/sparkline";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 import type { Quote } from "../../store";
 import { useSparkline } from "../../hooks/use-price-history";
 import { useFeedStore } from "../../store";
 import { LivePrice } from "./live-price";
-import { PercentChange, PriceChange } from "./price-change";
+import { PercentChange } from "./price-change";
 
-const indexFormatter = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Headline card for the simulated index. */
-export const IndexCard = ({ index, breadth }: { index: MarketIndex; breadth?: { up: number; down: number } }) => {
-  const total = breadth ? breadth.up + breadth.down : 0;
-
-  return (
-    <Card className="gap-3">
-      <CardHeader>
-        <CardDescription className="flex items-center justify-between">
-          <span className="font-semibold uppercase tracking-wide">{index.name}</span>
-          <span className="text-xs">Price-weighted · live</span>
-        </CardDescription>
-        <CardTitle className="num text-3xl">{indexFormatter.format(index.value)}</CardTitle>
-        <PriceChange change={index.change} ratio={index.changePercent} className="text-sm" />
-      </CardHeader>
-      {breadth && total > 0 && (
-        <CardContent className="flex flex-col gap-1.5">
-          <div className="flex h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
-            <span className="bg-gain" style={{ width: `${(breadth.up / total) * 100}%` }} />
-            <span className="bg-loss" style={{ width: `${(breadth.down / total) * 100}%` }} />
-          </div>
-          <p className="num text-xs text-muted-foreground">
-            <span className="text-gain">{breadth.up} advancing</span> · <span className="text-loss">{breadth.down} declining</span>
-          </p>
-        </CardContent>
-      )}
-    </Card>
-  );
-};
+/** Headline card for the simulated index. Its value is in points, not dollars. */
+export const IndexCard = ({ index }: { index: MarketIndex }) => (
+  <Card>
+    <CardHeader>
+      <CardTitle>{index.name}</CardTitle>
+      <CardAction className="text-xs text-muted-foreground">All simulated stocks</CardAction>
+    </CardHeader>
+    <CardContent className="flex items-baseline justify-between gap-3">
+      <span className="text-2xl font-semibold tracking-tight tabular-nums">{formatIndex(index.value)}</span>
+      <PercentChange ratio={index.changePercent} className="text-sm" />
+    </CardContent>
+  </Card>
+);
 
 const MoverRow = ({ quote }: { quote: Quote }) => (
   <li>
@@ -75,8 +59,8 @@ export const MoversCard = ({ title, quotes, direction }: { title: string; quotes
   return (
     <Card className="gap-2">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Icon className={cn("size-4", direction === "up" ? "text-gain" : "text-loss")} aria-hidden="true" />
+        <CardTitle className="flex items-center gap-2">
+          <Icon className="size-4 text-muted-foreground" aria-hidden="true" />
           {title}
         </CardTitle>
       </CardHeader>
@@ -105,12 +89,11 @@ export const NewsFeed = ({ limit = 6, className }: { limit?: number; className?:
   return (
     <Card className={cn("gap-2", className)}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
+        <CardTitle className="flex items-center gap-2">
           <NewspaperIcon className="size-4 text-muted-foreground" aria-hidden="true" />
           Market news
-          <span className="ml-auto size-2 animate-pulse rounded-full bg-primary" aria-hidden="true" />
         </CardTitle>
-        <CardDescription>Simulated headlines that move prices.</CardDescription>
+        <CardDescription>Headlines move prices.</CardDescription>
       </CardHeader>
       <CardContent>
         {items.length === 0 ? (
@@ -126,10 +109,8 @@ export const NewsFeed = ({ limit = 6, className }: { limit?: number; className?:
                     <Link href={assetHref(item.ticker)} className="font-semibold hover:underline">
                       {displaySymbol(item.ticker)}
                     </Link>
-                    <span className={cn("num", item.impactPercent >= 0 ? "text-gain" : "text-loss")}>
-                      {formatPercent(item.impactPercent)}
-                    </span>
-                    <span>{formatDistanceToNow(parseUtc(item.publishedOnUtc), { addSuffix: true })}</span>
+                    <PercentChange ratio={item.impactPercent} />
+                    <LocalTime value={item.publishedOnUtc} pattern="relative" />
                   </p>
                 </div>
               </li>

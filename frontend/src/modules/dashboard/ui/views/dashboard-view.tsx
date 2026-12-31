@@ -1,76 +1,37 @@
 "use client";
 
-import Link from "next/link";
-import { useQuery } from "@tanstack/react-query";
-import { GlobeIcon, SearchIcon } from "lucide-react";
-
-import { useCommandSearch } from "@/modules/shell/hooks/use-command-search";
 import { useMarket } from "@/modules/market/hooks/use-market";
 import { IndexCard, MoversCard, NewsFeed } from "@/modules/market/ui/components/market-widgets";
 import { usePortfolio } from "@/modules/portfolio/hooks/use-portfolio";
 import { AccountValueChart } from "@/modules/portfolio/ui/components/account-value-chart";
 
-import { useTRPC } from "@/trpc/client";
-import { Button } from "@/components/ui/button";
+import { DailyChallenges } from "@/modules/progress/ui/components/daily-challenges";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader } from "@/components/page-header";
 import { QueryBoundary } from "@/components/query-boundary";
 
 import { AccountSummarySection } from "../sections/account-summary-section";
 import { MarketWatchSection } from "../sections/market-watch-section";
 import { HoldingsPreviewSection, RecentActivitySection } from "../sections/side-sections";
 
-const greeting = () => {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-};
-
 export const DashboardView = () => {
-  const trpc = useTRPC();
-  const { data: user } = useQuery(trpc.users.getCurrent.queryOptions());
-  const openSearch = useCommandSearch((state) => state.setOpen);
-
   return (
     <>
-      <PageHeader
-        title={
-          <span suppressHydrationWarning>
-            {greeting()}
-            {user ? `, ${user.username}` : ""}
-          </span>
-        }
-        description="Your simulated account, the market and the latest headlines at a glance."
-        actions={
-          <>
-            <Button variant="outline" onClick={() => openSearch(true)}>
-              <SearchIcon /> Find an asset
-            </Button>
-            <Button asChild>
-              <Link href="/markets">
-                <GlobeIcon /> Markets
-              </Link>
-            </Button>
-          </>
-        }
-      />
-
+      <h1 className="sr-only">Dashboard</h1>
+      <QueryBoundary fallback={<Skeleton className="h-[440px] w-full rounded-lg" />} errorTitle="Couldn't load your account">
+        <AccountHero />
+      </QueryBoundary>
       <AccountSummarySection />
-
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-          <QueryBoundary fallback={<Skeleton className="h-[420px] w-full rounded-xl" />} errorTitle="Couldn't load your account">
-            <AccountHero />
-          </QueryBoundary>
           <MarketWatchSection />
+          <RecentActivitySection />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
-          <MarketPulse />
           <HoldingsPreviewSection />
+          <DailyChallenges />
+          <MarketPulse />
           <NewsFeed limit={5} />
-          <RecentActivitySection />
         </div>
       </div>
     </>
@@ -88,12 +49,12 @@ const AccountHero = () => {
   return <AccountValueChart portfolio={portfolio} />;
 };
 
-/** Index level plus today's movers, in one compact card stack. */
+/** The index with today's biggest movers. */
 const MarketPulse = () => {
   const { market, isLoading } = useMarket();
 
   if (isLoading) {
-    return <Skeleton className="h-80 w-full rounded-xl" />;
+    return <Skeleton className="h-80 w-full rounded-lg" />;
   }
 
   if (!market) {
@@ -103,8 +64,8 @@ const MarketPulse = () => {
   return (
     <>
       <IndexCard index={market.index} />
-      <Tabs defaultValue="gainers" className="gap-3">
-        <TabsList className="w-full">
+      <Tabs defaultValue="gainers" className="gap-2">
+        <TabsList>
           <TabsTrigger value="gainers">Gainers</TabsTrigger>
           <TabsTrigger value="losers">Losers</TabsTrigger>
         </TabsList>

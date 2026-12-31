@@ -14,15 +14,13 @@ export const EmptyState = ({ icon: Icon, title, description, action, className }
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed px-6 py-12 text-center",
+        "flex flex-col items-center justify-center gap-3 rounded-lg px-6 py-12 text-center",
         className
       )}
     >
-      <div className="rounded-full bg-muted p-3">
-        <Icon className="size-6 text-muted-foreground" aria-hidden="true" />
-      </div>
+      <Icon className="size-5 text-muted-foreground" aria-hidden="true" />
       <div className="max-w-sm">
-        <p className="font-semibold">{title}</p>
+        <p className="text-sm font-medium">{title}</p>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {action}

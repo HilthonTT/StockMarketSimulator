@@ -39,9 +39,8 @@ export const PortfolioView = () => {
         }
       />
 
-      <AccountSummarySection />
 
-      <QueryBoundary fallback={<Skeleton className="h-96 w-full rounded-xl" />} errorTitle="Couldn't load your holdings">
+      <QueryBoundary fallback={<Skeleton className="h-96 w-full rounded-lg" />} errorTitle="Couldn't load your holdings">
         <Holdings />
       </QueryBoundary>
     </>
@@ -75,11 +74,12 @@ const Holdings = () => {
         </div>
         <AllocationDonut portfolio={portfolio} />
       </div>
+      <AccountSummarySection />
 
       <Card className="gap-0 overflow-hidden py-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
+            <TableRow className="hover:bg-transparent">
               <TableHead className="pl-4">Asset</TableHead>
               <TableHead className="text-right">Qty</TableHead>
               <TableHead className="text-right">Price</TableHead>

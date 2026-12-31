@@ -1,4 +1,3 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/modules/auth/auth";
@@ -17,9 +16,6 @@ const Layout = async ({ children }: LayoutProps) => {
     redirect("/login");
   }
 
-  const cookieStore = await cookies();
-  const defaultSidebarOpen = cookieStore.get("sidebar_state")?.value !== "false";
-
   // Data every signed-in page shows in the shell (cash, user menu, ticker tape, feed).
   const queryClient = getQueryClient();
   // Awaited (in parallel): these are read with useQuery, so the server render must already have
@@ -33,7 +29,7 @@ const Layout = async ({ children }: LayoutProps) => {
 
   return (
     <HydrateClient>
-      <AppShell defaultSidebarOpen={defaultSidebarOpen}>{children}</AppShell>
+      <AppShell>{children}</AppShell>
     </HydrateClient>
   );
 };

@@ -16,6 +16,7 @@ export const useInvalidateAccount = () => {
         queryClient.invalidateQueries(trpc.transactions.getMany.pathFilter()),
         queryClient.invalidateQueries(trpc.transactions.getCount.queryFilter()),
         queryClient.invalidateQueries(trpc.users.getPurchasedStockTickers.queryFilter()),
+        queryClient.invalidateQueries(trpc.progress.get.queryFilter()),
         queryClient.invalidateQueries(trpc.stocks.getTopPerformer.queryFilter()),
       ]),
     [queryClient, trpc]

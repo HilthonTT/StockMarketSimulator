@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 
 import type { Portfolio } from "../../hooks/use-portfolio";
 
-// Distinct, theme-aware hues; cash is always neutral.
+// Shades from strong to faint, largest holding first; cash is the faintest.
 const SEGMENT_COLORS = [
   "var(--chart-1)",
   "var(--chart-2)",
@@ -39,7 +39,7 @@ const buildSegments = (portfolio: Portfolio): Segment[] => {
     });
   }
 
-  segments.push({ label: "Cash", value: portfolio.cash, color: "var(--muted-foreground)" });
+  segments.push({ label: "Cash", value: portfolio.cash, color: "var(--border)" });
 
   return segments.filter((segment) => segment.value > 0);
 };
@@ -102,7 +102,7 @@ export const AllocationDonut = ({ portfolio }: { portfolio: Portfolio }) => {
           </ResponsiveContainer>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <span className="text-xs text-muted-foreground">Invested</span>
-            <span className="num text-lg font-bold">
+            <span className="num text-lg font-semibold">
               {formatPercent(portfolio.investedValue / equity, { signed: false })}
             </span>
           </div>

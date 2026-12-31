@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { formatDistanceToNow } from "date-fns";
 
-import { cn, formatCurrency, formatNumber, parseUtc } from "@/lib/utils";
+import { cn, formatCurrency, formatNumber } from "@/lib/utils";
 import { assetHref, displaySymbol } from "@/lib/assets";
+import { LocalTime } from "@/components/local-time";
 import { AssetIcon } from "@/components/asset-icon";
 
 import type { TransactionResponse } from "../../types";
@@ -36,14 +36,11 @@ export const TransactionList = ({ transactions, className }: TransactionListProp
                 <span className="num text-muted-foreground">@ {formatCurrency(transaction.amount)}</span>
               </p>
               <p className="text-xs text-muted-foreground">
-                {formatDistanceToNow(parseUtc(transaction.createdOnUtc), { addSuffix: true })}
+                <LocalTime value={transaction.createdOnUtc} pattern="relative" />
               </p>
             </div>
             <span
-              className={cn(
-                "num text-sm font-medium",
-                isBuy(transaction.type) ? "text-foreground" : "text-gain"
-              )}
+              className="num text-sm"
             >
               {isBuy(transaction.type) ? "-" : "+"}
               {formatCurrency(total)}

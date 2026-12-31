@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
+import { TwoFactorStep } from "../components/two-factor-step";
 import { LoginSchema } from "../../schemas";
 import { login } from "../../server/actions";
 
@@ -21,6 +22,7 @@ export const LoginFormSection = () => {
   const callbackUrl = searchParams.get("callbackUrl");
 
   const [error, setError] = useState<string | null>(null);
+  const [needsCode, setNeedsCode] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const form = useForm<z.infer<typeof LoginSchema>>({
@@ -34,9 +36,8 @@ export const LoginFormSection = () => {
       // On success the action redirects; it only returns when sign-in failed.
       try {
         const result = await login(values, callbackUrl);
-        if (result?.error) {
-          setError(result.error);
-        }
+        setNeedsCode((shown) => result?.needsCode ?? shown);
+        setError(result?.error ?? null);
       } catch (error) {
         // A successful sign-in redirects (handled by Next); only real failures land here.
         if (error instanceof Error && error.message.includes("NEXT_REDIRECT")) {
@@ -47,10 +48,24 @@ export const LoginFormSection = () => {
     });
   };
 
+  if (needsCode) {
+    return (
+      <TwoFactorStep
+        error={error}
+        isPending={isPending}
+        onSubmit={(twoFactorCode) => onSubmit({ ...form.getValues(), twoFactorCode })}
+        onBack={() => {
+          setNeedsCode(false);
+          setError(null);
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">Welcome back</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
         <p className="text-sm text-muted-foreground">Log in to check on your portfolio.</p>
       </div>
 
@@ -81,7 +96,15 @@ export const LoginFormSection = () => {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Password</FormLabel>
+                <div className="flex items-center justify-between">
+                  <FormLabel>Password</FormLabel>
+                  <Link
+                    href="/forgot-password"
+                    className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                  >
+                    Forgot password?
+                  </Link>
+                </div>
                 <FormControl>
                   <Input {...field} type="password" autoComplete="current-password" disabled={isPending} />
                 </FormControl>

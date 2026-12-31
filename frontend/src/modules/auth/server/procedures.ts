@@ -1,4 +1,5 @@
 import { fetchFromApi } from "@/lib/api";
+import { clientIpHeaders } from "@/lib/client-ip";
 import {
   baseProcedure,
   createTRPCRouter,
@@ -6,7 +7,7 @@ import {
 } from "@/trpc/init";
 
 import { auth, signOut } from "../auth";
-import { RegisterSchema } from "../schemas";
+import { ForgotPasswordSchema, RegisterSchema, ResetPasswordSchema } from "../schemas";
 import { TokenResponse } from "../types";
 
 export const authRouter = createTRPCRouter({
@@ -23,9 +24,31 @@ export const authRouter = createTRPCRouter({
       path: "/api/v1/authentication/register",
       method: "POST",
       body: input,
+      headers: await clientIpHeaders(),
     });
 
     return tokenResponse;
+  }),
+  forgotPassword: baseProcedure.input(ForgotPasswordSchema).mutation(async ({ input }) => {
+    await fetchFromApi({
+      path: "/api/v1/authentication/forgot-password",
+      method: "POST",
+      body: input,
+      headers: await clientIpHeaders(),
+    });
+
+    return true;
+  }),
+  resetPassword: baseProcedure.input(ResetPasswordSchema).mutation(async ({ input }) => {
+    await fetchFromApi({
+      path: "/api/v1/authentication/reset-password",
+      method: "POST",
+      body: input,
+      headers: await clientIpHeaders(),
+      throwOnNotFound: true,
+    });
+
+    return true;
   }),
   logout: protectedProcedure.mutation(async ({ ctx }) => {
     const { accessToken, user } = ctx;

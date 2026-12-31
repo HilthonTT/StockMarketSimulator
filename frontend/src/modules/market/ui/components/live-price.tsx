@@ -8,7 +8,7 @@ interface LivePriceProps {
   skeletonClassName?: string;
 }
 
-/** Current price that briefly flashes green/red on every tick. */
+/** Current price that briefly flashes on every tick, brighter when it rises. */
 export const LivePrice = ({ quote, className, skeletonClassName }: LivePriceProps) => {
   if (!quote) {
     // A span, not the <div> Skeleton: prices are often rendered inside <p>, where a div is invalid HTML.

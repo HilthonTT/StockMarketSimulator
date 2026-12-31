@@ -3,6 +3,7 @@ import type { NextAuthConfig } from "next-auth";
 import { jwtDecode } from "jwt-decode";
 
 import { fetchFromApi } from "@/lib/api";
+import { clientIpHeaders } from "@/lib/client-ip";
 
 import { LoginSchema } from "./schemas";
 import { TokenResponse, UserResponse } from "./types";
@@ -46,12 +47,13 @@ export default {
           return null;
         }
 
-        const { email, password } = validatedFields.data;
+        const { email, password, twoFactorCode } = validatedFields.data;
 
         const tokenResponse = await fetchFromApi<TokenResponse>({
           method: "POST",
           path: "/api/v1/authentication/login",
-          body: { email, password },
+          body: { email, password, twoFactorCode },
+          headers: await clientIpHeaders(),
         });
 
         if (!tokenResponse) {

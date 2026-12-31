@@ -7,22 +7,19 @@ import { StockFeedProvider } from "@/modules/market/providers/stock-feed-provide
 import { useWatchlist } from "@/modules/market/hooks/use-watchlist";
 import { TradeDialog } from "@/modules/transactions/ui/components/trade-dialog";
 import { useOrderFillNotifications } from "@/modules/orders/hooks/use-orders";
+import { useProgressNotifications } from "@/modules/progress/hooks/use-progress";
 import { useNewsSeed } from "@/modules/market/hooks/use-news";
 
-import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-
-import { AppSidebar } from "../components/app-sidebar";
-import { AppTopbar } from "../components/app-topbar";
+import { AppHeader } from "../components/app-header";
 import { CommandSearch } from "../components/command-search";
-import { TickerTape } from "../components/ticker-tape";
+import { StatusBar } from "../components/status-bar";
 
 interface AppShellProps {
   children: React.ReactNode;
-  defaultSidebarOpen?: boolean;
 }
 
-/** Signed-in layout: sidebar navigation, top bar, live ticker tape and global dialogs. */
-export const AppShell = ({ children, defaultSidebarOpen = true }: AppShellProps) => {
+/** Signed-in layout: header navigation, live status bar and global dialogs. */
+export const AppShell = ({ children }: AppShellProps) => {
   useEffect(() => {
     void useWatchlist.persist.rehydrate();
   }, []);
@@ -30,18 +27,13 @@ export const AppShell = ({ children, defaultSidebarOpen = true }: AppShellProps)
   return (
     <SessionLayout>
       <StockFeedProvider>
-        <SidebarProvider defaultOpen={defaultSidebarOpen}>
-          <AppSidebar />
-          <SidebarInset className="min-w-0">
-            <AppTopbar />
-            <TickerTape />
-            <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 pb-16 md:p-6 lg:p-8">
-              {children}
-            </main>
-          </SidebarInset>
-        </SidebarProvider>
+        <div className="flex min-h-svh flex-col">
+          <AppHeader />
+          <main className="mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-6 px-4 pt-8 pb-16 md:px-6">{children}</main>
+          <StatusBar />
+        </div>
 
-        <OrderWatcher />
+        <BackgroundWork />
         <TradeDialog />
         <CommandSearch />
       </StockFeedProvider>
@@ -49,9 +41,10 @@ export const AppShell = ({ children, defaultSidebarOpen = true }: AppShellProps)
   );
 };
 
-/** App-wide background work: order fill/reject toasts and the initial news load. */
-const OrderWatcher = () => {
+/** App-wide background work: order and progress toasts, and the initial news load. */
+const BackgroundWork = () => {
   useOrderFillNotifications();
   useNewsSeed();
+  useProgressNotifications();
   return null;
 };

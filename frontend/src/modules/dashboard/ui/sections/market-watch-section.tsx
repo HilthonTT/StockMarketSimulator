@@ -28,7 +28,7 @@ import { EmptyState } from "@/components/empty-state";
 export const MarketWatchSection = () => (
   <QueryBoundary
     errorTitle="Couldn't load the market watch"
-    fallback={<Skeleton className="h-[460px] w-full rounded-xl" />}
+    fallback={<Skeleton className="h-[460px] w-full rounded-lg" />}
   >
     <MarketWatch />
   </QueryBoundary>
@@ -81,7 +81,6 @@ const WatchHeader = ({ ticker, averageCost }: { ticker: string; averageCost?: nu
   const { quote } = useLiveQuote(ticker);
   const openTrade = useTradeDialog((state) => state.open);
 
-
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div>
@@ -90,7 +89,7 @@ const WatchHeader = ({ ticker, averageCost }: { ticker: string; averageCost?: nu
           {quote?.name ?? displaySymbol(ticker)}
           <span className="num font-normal text-muted-foreground">{ticker}</span>
         </Link>
-        <div className="num mt-1 text-3xl font-bold">
+        <div className="num mt-1 text-3xl font-semibold">
           <LivePrice quote={quote} skeletonClassName="h-9 w-32" />
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
@@ -104,7 +103,7 @@ const WatchHeader = ({ ticker, averageCost }: { ticker: string; averageCost?: nu
         </div>
       </div>
       <div className="flex gap-2">
-        <Button size="sm" className="bg-gain text-white border-transparent hover:bg-gain/90" onClick={() => openTrade(ticker, "buy")}>
+        <Button size="sm" onClick={() => openTrade(ticker, "buy")}>
           Buy
         </Button>
         <Button size="sm" variant="outline" onClick={() => openTrade(ticker, "sell")}>

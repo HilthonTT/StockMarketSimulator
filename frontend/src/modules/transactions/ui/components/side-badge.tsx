@@ -12,7 +12,7 @@ export const SideBadge = ({ type, className }: { type: TransactionType; classNam
     <span
       className={cn(
         "inline-flex w-12 justify-center rounded-md px-1.5 py-0.5 text-xs font-semibold uppercase",
-        buy ? "bg-gain/10 text-gain" : "bg-loss/10 text-loss",
+        buy ? "bg-primary text-primary-foreground" : "ring-1 ring-inset ring-input",
         className
       )}
     >

@@ -1,13 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { format } from "date-fns";
 import { useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { ReceiptTextIcon } from "lucide-react";
 
 import { useTRPC } from "@/trpc/client";
-import { cn, formatCurrency, formatNumber, parseUtc } from "@/lib/utils";
+import { formatCurrency, formatNumber } from "@/lib/utils";
 import { assetHref, displaySymbol } from "@/lib/assets";
+import { PriceChange } from "@/modules/market/ui/components/price-change";
+import { LocalTime } from "@/components/local-time";
 import { AssetIcon } from "@/components/asset-icon";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -29,7 +30,7 @@ export const TransactionsView = () => {
       <PageHeader title="History" description="Every trade you've made, newest first. Pending limit and stop orders are under Orders." />
       <TransactionFilters />
       <QueryBoundary
-        fallback={<Skeleton className="h-[480px] w-full rounded-xl" />}
+        fallback={<Skeleton className="h-[480px] w-full rounded-lg" />}
         errorTitle="Couldn't load your history"
       >
         <TransactionsTable />
@@ -78,18 +79,18 @@ const TransactionsTable = () => {
     <Card className="gap-0 overflow-hidden py-0">
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
+          <TableRow className="hover:bg-transparent">
             <TableHead className="pl-4">Date</TableHead>
             <TableHead>Side</TableHead>
             <TableHead>Symbol</TableHead>
             <TableHead className="text-right">Shares</TableHead>
             <TableHead className="text-right">Price</TableHead>
-            <TableHead className="pr-4 text-right">Total</TableHead>
+            <TableHead className="text-right">Total</TableHead>
+            <TableHead className="pr-4 text-right">Profit</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {transactions.map((transaction) => {
-            const createdOn = parseUtc(transaction.createdOnUtc);
             const ticker = transaction.ticker.toUpperCase();
             const buy = isBuy(transaction.type);
 
@@ -97,8 +98,8 @@ const TransactionsTable = () => {
               <TableRow key={transaction.id}>
                 <TableCell className="pl-4">
                   <div className="flex flex-col">
-                    <span>{format(createdOn, "MMM d, yyyy")}</span>
-                    <span className="num text-xs text-muted-foreground">{format(createdOn, "HH:mm:ss")}</span>
+                    <LocalTime value={transaction.createdOnUtc} pattern="MMM d, yyyy" />
+                    <LocalTime value={transaction.createdOnUtc} pattern="HH:mm:ss" className="num text-xs text-muted-foreground" />
                   </div>
                 </TableCell>
                 <TableCell>
@@ -112,9 +113,16 @@ const TransactionsTable = () => {
                 </TableCell>
                 <TableCell className="num text-right">{formatNumber(transaction.quantity)}</TableCell>
                 <TableCell className="num text-right">{formatCurrency(transaction.amount)}</TableCell>
-                <TableCell className={cn("num pr-4 text-right font-medium", !buy && "text-gain")}>
+                <TableCell className="num text-right">
                   {buy ? "-" : "+"}
                   {formatCurrency(transaction.amount * transaction.quantity)}
+                </TableCell>
+                <TableCell className="pr-4 text-right">
+                  {transaction.realizedProfit === null ? (
+                    <span className="text-muted-foreground">–</span>
+                  ) : (
+                    <PriceChange change={transaction.realizedProfit} showIcon={false} className="num" />
+                  )}
                 </TableCell>
               </TableRow>
             );

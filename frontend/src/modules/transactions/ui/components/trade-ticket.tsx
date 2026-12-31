@@ -220,9 +220,7 @@ export const TradeTicket = ({ ticker, defaultSide = "buy", onDone, className }: 
             className={cn(
               "h-9 cursor-pointer rounded-md text-sm font-semibold capitalize transition-colors",
               side === option
-                ? option === "buy"
-                  ? "bg-gain text-white shadow-sm"
-                  : "bg-loss text-white shadow-sm"
+                ? "bg-primary text-primary-foreground"
                 : "text-muted-foreground hover:text-foreground"
             )}
           >
@@ -353,7 +351,7 @@ export const TradeTicket = ({ ticker, defaultSide = "buy", onDone, className }: 
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">{kind === "market" ? "Cash after order" : "Cash after fill"}</dt>
-          <dd className={cn("num", cashAfter < 0 && "text-loss")}>{formatCurrency(cashAfter)}</dd>
+          <dd className={cn("num", cashAfter < 0 && "font-semibold")}>{formatCurrency(cashAfter)}</dd>
         </div>
         <div className="flex justify-between">
           <dt className="text-muted-foreground">{isCrypto ? "Coins owned" : "Shares owned"}</dt>
@@ -368,7 +366,7 @@ export const TradeTicket = ({ ticker, defaultSide = "buy", onDone, className }: 
 
       <p
         id={`quantity-${ticker}-help`}
-        className={cn("min-h-5 text-sm", validationError ? "text-loss" : "text-muted-foreground")}
+        className={cn("min-h-5 text-sm", validationError ? "font-medium text-foreground" : "text-muted-foreground")}
         role={validationError ? "alert" : undefined}
       >
         {validationError ?? (
@@ -383,10 +381,7 @@ export const TradeTicket = ({ ticker, defaultSide = "buy", onDone, className }: 
         type="submit"
         size="lg"
         disabled={!!validationError || isPending || price === undefined}
-        className={cn(
-          "w-full border-transparent font-semibold text-white",
-          side === "buy" ? "bg-gain hover:bg-gain/90" : "bg-loss hover:bg-loss/90"
-        )}
+        className="w-full font-semibold"
       >
         {isPending && <LoaderIcon className="animate-spin" />}
         {submitLabel}

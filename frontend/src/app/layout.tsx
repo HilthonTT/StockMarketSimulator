@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { DM_Sans, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
+import { Geist } from "next/font/google";
 import { SessionProvider } from "next-auth/react";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import "./globals.css";
@@ -11,14 +12,9 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TRPCReactProvider } from "@/trpc/client";
 
-const dmSans = DM_Sans({
+const geist = Geist({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
-});
-
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+  variable: "--font-geist",
 });
 
 export const metadata: Metadata = {
@@ -50,20 +46,23 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const session = await auth();
+  // Set per request by proxy.ts; the theme script is inline, so the CSP needs it.
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
 
   return (
     <SessionProvider session={session}>
       <html lang="en" suppressHydrationWarning>
-        <body className={cn("antialiased", dmSans.variable, geistMono.variable)}>
+        <body className={cn("antialiased", geist.variable)}>
           <ThemeProvider
             attribute="class"
             defaultTheme="dark"
             enableSystem
+            nonce={nonce}
             disableTransitionOnChange
           >
             <NuqsAdapter>
               <TRPCReactProvider>
-                <Toaster />
+                <Toaster offset={{ bottom: 52 }} mobileOffset={{ bottom: 52 }} />
                 {children}
               </TRPCReactProvider>
             </NuqsAdapter>

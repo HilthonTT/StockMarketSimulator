@@ -11,10 +11,10 @@ import { useWatchlist } from "@/modules/market/hooks/use-watchlist";
 import { useMarket } from "@/modules/market/hooks/use-market";
 import type { Quote } from "@/modules/market/store";
 import { PercentChange, PriceChange } from "@/modules/market/ui/components/price-change";
-import { IndexCard, MoversCard, QuotePrice, QuoteSparkline } from "@/modules/market/ui/components/market-widgets";
+import { MoversCard, QuotePrice, QuoteSparkline } from "@/modules/market/ui/components/market-widgets";
 
 import { useTRPC } from "@/trpc/client";
-import { cn, formatCurrency } from "@/lib/utils";
+import { cn, formatCurrency, formatIndex, formatNumber } from "@/lib/utils";
 import { assetHref, displaySymbol } from "@/lib/assets";
 import { useDebounce } from "@/hooks/use-debounce";
 import { AssetIcon } from "@/components/asset-icon";
@@ -25,6 +25,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { StatStrip } from "@/components/stat-strip";
 import { PageHeader } from "@/components/page-header";
 import { QueryBoundary } from "@/components/query-boundary";
 import { EmptyState } from "@/components/empty-state";
@@ -76,9 +77,9 @@ const MarketOverview = () => {
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }, (_, index) => (
-          <Skeleton key={index} className="h-56 w-full rounded-xl" />
+      <div className="grid gap-6 lg:grid-cols-2">
+        {Array.from({ length: 2 }, (_, index) => (
+          <Skeleton key={index} className="h-56 w-full rounded-lg" />
         ))}
       </div>
     );
@@ -94,11 +95,20 @@ const MarketOverview = () => {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <IndexCard index={market.index} breadth={breadth} />
-      <MoversCard title="Top gainers" quotes={market.gainers} direction="up" />
-      <MoversCard title="Top losers" quotes={market.losers} direction="down" />
-    </div>
+    <>
+      <StatStrip
+        items={[
+          { label: market.index.name, value: formatIndex(market.index.value), note: "All simulated stocks" },
+          { label: "Today", value: <PercentChange ratio={market.index.changePercent} />, note: "Against yesterday's close" },
+          { label: "Advancing", value: formatNumber(breadth.up), note: `of ${formatNumber(market.stocks.length)} stocks` },
+          { label: "Declining", value: formatNumber(breadth.down), note: `of ${formatNumber(market.stocks.length)} stocks` },
+        ]}
+      />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <MoversCard title="Top gainers" quotes={market.gainers} direction="up" />
+        <MoversCard title="Top losers" quotes={market.losers} direction="down" />
+      </div>
+    </>
   );
 };
 
@@ -127,7 +137,7 @@ const UniverseTable = ({ assetClass }: { assetClass: Quote["assetClass"] }) => {
   }, [quotes, sector, sort]);
 
   if (isLoading) {
-    return <Skeleton className="h-[480px] w-full rounded-xl" />;
+    return <Skeleton className="h-[480px] w-full rounded-lg" />;
   }
 
   if (isError || !market) {
@@ -174,7 +184,7 @@ const UniverseTable = ({ assetClass }: { assetClass: Quote["assetClass"] }) => {
       <Card className="gap-0 overflow-hidden py-0">
         <Table>
           <TableHeader>
-            <TableRow className="bg-muted/50 hover:bg-muted/50">
+            <TableRow className="hover:bg-transparent">
               <TableHead className="w-10 pl-4">
                 <span className="sr-only">Watch</span>
               </TableHead>
@@ -207,7 +217,7 @@ const UniverseTable = ({ assetClass }: { assetClass: Quote["assetClass"] }) => {
                       aria-pressed={isWatched}
                       aria-label={isWatched ? `Remove ${symbol} from watchlist` : `Add ${symbol} to watchlist`}
                     >
-                      <StarIcon className={cn(isWatched && "fill-amber-400 text-amber-400")} />
+                      <StarIcon className={cn(isWatched && "fill-current")} />
                     </Button>
                   </TableCell>
                   <TableCell>
@@ -221,7 +231,7 @@ const UniverseTable = ({ assetClass }: { assetClass: Quote["assetClass"] }) => {
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
                     {assetClass === "crypto" ? (
-                      <Badge variant="outline" className="border-crypto/40 text-crypto">
+                      <Badge variant="outline">
                         24/7
                       </Badge>
                     ) : (
@@ -354,7 +364,7 @@ const SearchResults = ({ searchTerm }: { searchTerm: string }) => {
     <Card className={cn("gap-0 overflow-hidden py-0 transition-opacity", isFetching && !isFetchingNextPage && "opacity-60")}>
       <Table>
         <TableHeader>
-          <TableRow className="bg-muted/50 hover:bg-muted/50">
+          <TableRow className="hover:bg-transparent">
             <TableHead className="w-10 pl-4">
               <span className="sr-only">Watch</span>
             </TableHead>
@@ -383,7 +393,7 @@ const SearchResults = ({ searchTerm }: { searchTerm: string }) => {
                     aria-pressed={isWatched}
                     aria-label={isWatched ? `Remove ${ticker} from watchlist` : `Add ${ticker} to watchlist`}
                   >
-                    <StarIcon className={cn(isWatched && "fill-amber-400 text-amber-400")} />
+                    <StarIcon className={cn(isWatched && "fill-current")} />
                   </Button>
                 </TableCell>
                 <TableCell>

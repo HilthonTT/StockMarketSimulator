@@ -1,23 +1,23 @@
 import { TRPCError } from "@trpc/server";
 
 import { z } from "zod";
-import { createTRPCRouter, baseProcedure } from "@/trpc/init";
+import { createTRPCRouter, protectedProcedure } from "@/trpc/init";
 import { fetchFromApi } from "@/lib/api";
 
 import type { ShortenUrlResponse } from "../types";
 
 export const shortenRouter = createTRPCRouter({
-  getShortenUrl: baseProcedure
+  getShortenUrl: protectedProcedure
     .input(
       z.object({
-        ticker: z.string().max(10),
+        ticker: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9.-]{0,9}$/, "Invalid ticker"),
       })
     )
     .query(async ({ input }) => {
       const { ticker } = input;
 
       const shortenUrlResponse = await fetchFromApi<ShortenUrlResponse>({
-        path: `/api/v1/shorten/ticker/${ticker}`,
+        path: `/api/v1/shorten/ticker/${encodeURIComponent(ticker)}`,
       });
 
       if (!shortenUrlResponse) {

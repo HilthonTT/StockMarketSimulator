@@ -68,17 +68,17 @@ export const StockView = ({ ticker }: StockViewProps) => {
             <AssetIcon ticker={ticker} assetClass={isCrypto ? "crypto" : "stock"} size="lg" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">{quote?.name ?? symbol}</h1>
+                <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{quote?.name ?? symbol}</h1>
                 {quote?.sector && <Badge variant="secondary">{quote.sector}</Badge>}
                 {isCrypto && (
-                  <Badge variant="outline" className="border-crypto/40 text-crypto">
+                  <Badge variant="outline">
                     24/7
                   </Badge>
                 )}
               </div>
               <p className="num text-sm text-muted-foreground">{ticker}</p>
               <div className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                <span className="num text-4xl font-bold">
+                <span className="num text-4xl font-semibold">
                   {isLoading ? <Skeleton className="h-10 w-40" /> : <LivePrice quote={quote} />}
                 </span>
                 {quote && (
@@ -106,7 +106,7 @@ export const StockView = ({ ticker }: StockViewProps) => {
             </CardContent>
           </Card>
 
-          <QueryBoundary fallback={<Skeleton className="h-40 w-full rounded-xl" />} errorTitle="Couldn't load your position">
+          <QueryBoundary fallback={<Skeleton className="h-40 w-full rounded-lg" />} errorTitle="Couldn't load your position">
             <PositionCard ticker={ticker} isCrypto={isCrypto} />
           </QueryBoundary>
 
@@ -143,7 +143,7 @@ export const StockView = ({ ticker }: StockViewProps) => {
 /** Open, previous close and where the price sits in today's range. */
 const KeyStats = ({ quote, isCrypto }: { quote: Quote | undefined; isCrypto: boolean }) => {
   if (!quote) {
-    return <Skeleton className="h-20 w-full rounded-xl" />;
+    return <Skeleton className="h-20 w-full rounded-lg" />;
   }
 
   const span = quote.dayHigh - quote.dayLow;
@@ -158,19 +158,19 @@ const KeyStats = ({ quote, isCrypto }: { quote: Quote | undefined; isCrypto: boo
 
   return (
     <Card className="gap-0 py-0">
-      <CardContent className="grid gap-4 p-4 sm:grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,2fr)]">
+      <CardContent className="grid grid-cols-2 gap-4 p-4 lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(0,2fr)]">
         {stats.map((stat) => (
           <div key={stat.label}>
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">{stat.label}</p>
+            <p className="text-xs text-muted-foreground">{stat.label}</p>
             <p className="num text-base font-semibold">{stat.value}</p>
           </div>
         ))}
-        <div className="sm:col-span-2 lg:col-span-1">
-          <p className="text-xs uppercase tracking-wide text-muted-foreground">
+        <div className="col-span-2 lg:col-span-1">
+          <p className="text-xs text-muted-foreground">
             Day range {isCrypto ? "(24/7 market)" : ""}
           </p>
           <div
-            className="relative mt-2.5 h-1.5 rounded-full bg-gradient-to-r from-loss/60 via-muted-foreground/30 to-gain/60"
+            className="relative mt-2.5 h-1.5 rounded-full bg-secondary"
             role="img"
             aria-label={`Price is ${Math.round(position)}% of the way from today's low to today's high`}
           >
@@ -203,7 +203,7 @@ const StockActions = ({ ticker, isCrypto }: { ticker: string; isCrypto: boolean 
   return (
     <div className="flex gap-2">
       <Button variant="outline" onClick={() => toggle(ticker)} aria-pressed={isWatched}>
-        <StarIcon className={cn(isWatched && "fill-amber-400 text-amber-400")} />
+        <StarIcon className={cn(isWatched && "fill-current")} />
         {isWatched ? "Watching" : "Watch"}
       </Button>
       <Button asChild variant="outline">

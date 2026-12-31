@@ -36,7 +36,7 @@ const SectionCard = ({
     <CardHeader>
       <CardTitle>{title}</CardTitle>
       <CardAction>
-        <Button asChild variant="ghost" size="sm" className="h-8 border-transparent">
+        <Button asChild variant="ghost" size="sm" className="-my-2 -mr-3 text-muted-foreground">
           <Link href={href}>
             {linkLabel}
             <ArrowRightIcon />
@@ -89,8 +89,8 @@ const HoldingsPreview = () => {
             <div className="flex min-w-0 items-center gap-2.5">
               <AssetIcon ticker={holding.ticker} assetClass={holding.quote?.assetClass} size="sm" />
               <div className="min-w-0">
-                <p className="font-semibold">{displaySymbol(holding.ticker)}</p>
-                <p className="num text-xs text-muted-foreground">{formatNumber(holding.quantity)} units</p>
+                <p className="text-sm font-medium">{displaySymbol(holding.ticker)}</p>
+                <p className="num text-xs text-muted-foreground">{formatNumber(holding.quantity)} {holding.quantity === 1 ? "unit" : "units"}</p>
               </div>
             </div>
             <div className="text-right text-sm">
