@@ -1,4 +1,4 @@
-﻿using FluentValidation;
+using FluentValidation;
 
 namespace Infrastructure.Database.Options;
 
@@ -10,8 +10,6 @@ internal sealed class DatabaseOptionsValidator : AbstractValidator<DatabaseOptio
 
         RuleFor(x => x.CommandTimeout).NotEmpty();
 
-        RuleFor(x => x.EnableDetailedErrors).NotEmpty();
 
-        RuleFor(x => x.EnableSensitiveDataLogging).NotEmpty();
     }
 }

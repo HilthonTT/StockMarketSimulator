@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Modules.Users.Domain.Entities;
 using Modules.Users.Domain.ValueObjects;
@@ -24,5 +24,11 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.HasIndex(x => x.Email).IsUnique();
 
         builder.Property(x => x.HasPublicProfile).HasDefaultValue(false);
+
+        builder.Property(x => x.TwoFactorSecret).HasMaxLength(256);
+
+        builder.Property(x => x.TwoFactorEnabled).HasDefaultValue(false);
+
+        builder.Property(x => x.AccessFailedCount).HasDefaultValue(0);
     }
 }

@@ -31,7 +31,7 @@ public sealed class EmailVerificationLinkFactoryTests
     [InlineData("ftp://example.com", false)]
     public void AppOptionsValidator_Should_RequireAnAbsoluteHttpUrl(string url, bool valid)
     {
-        bool result = new AppOptionsValidator().Validate(new AppOptions { PublicApiUrl = url }).IsValid;
+        bool result = new AppOptionsValidator().Validate(new AppOptions { PublicApiUrl = url, PublicWebUrl = url }).IsValid;
 
         Assert.Equal(valid, result);
     }

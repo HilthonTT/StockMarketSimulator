@@ -21,6 +21,9 @@ public interface IUserJobScheduler
         string username,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Looks the address up in the background and mails a reset link if it has an account.</summary>
+    Task SchedulePasswordResetAsync(string email, CancellationToken cancellationToken = default);
+
     Task SchedulePasswordChangedAsync(
         Guid userId,
         string email,

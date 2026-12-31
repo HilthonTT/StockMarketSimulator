@@ -1,5 +1,6 @@
-﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Messaging;
 using Modules.Stocks.Application.Shorten.Create;
+using Modules.Users.Domain.Enums;
 using SharedKernel;
 using Web.Api.Extensions;
 using Web.Api.Features;
@@ -21,6 +22,8 @@ internal sealed class Create : IEndpoint
                 .Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Shorten)
+        // Anonymous callers could use our domain to disguise phishing links.
+        .HasPermission(Permission.Read, Permission.Write)
         .RequireFeature(FeatureFlags.UseV1ShortenApi)
         .RequireRateLimiting(RateLimiterPolicyNames.GlobalLimiter);
     }

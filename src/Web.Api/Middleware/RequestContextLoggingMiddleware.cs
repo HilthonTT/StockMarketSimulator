@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using Microsoft.Extensions.Primitives;
 using OpenTelemetry;
 using OpenTelemetry.Context.Propagation;
@@ -39,7 +39,11 @@ internal sealed class RequestContextLoggingMiddleware(ILogger<RequestContextLogg
     {
         context.Request.Headers.TryGetValue(CorrelationIdHeaderName, out StringValues correlationId);
 
-        return correlationId.FirstOrDefault() ?? context.TraceIdentifier;
+        // Client-supplied and written to the logs: accept only a short, plain id (no line breaks or markup).
+        return correlationId.FirstOrDefault() is { Length: > 0 and <= 64 } id &&
+            id.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '_' or '.' or ':')
+                ? id
+                : context.TraceIdentifier;
     }
 
     private static IEnumerable<string> ExtractHeaderValue(HttpContext context, string key)

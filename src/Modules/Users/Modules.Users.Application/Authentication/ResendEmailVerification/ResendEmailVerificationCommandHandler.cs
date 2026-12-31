@@ -1,4 +1,5 @@
-﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Caching;
+using Application.Abstractions.Messaging;
 using Modules.Users.Application.Abstractions.Authentication;
 using Modules.Users.Application.Abstractions.Data;
 using Modules.Users.Application.Abstractions.BackgroundJobs;
@@ -16,8 +17,11 @@ internal sealed class ResendEmailVerificationCommandHandler(
     IEmailVerificationLinkFactory emailVerificationLinkFactory,
     IEmailVerificationTokenRepository emailVerificationTokenRepository,
     IUnitOfWork unitOfWork,
-    IDateTimeProvider dateTimeProvider) : ICommandHandler<ResendEmailVerificationCommand>
+    IDateTimeProvider dateTimeProvider,
+    ICacheService cacheService) : ICommandHandler<ResendEmailVerificationCommand>
 {
+    private static readonly TimeSpan ResendCooldown = TimeSpan.FromMinutes(1);
+
     public async Task<Result> Handle(ResendEmailVerificationCommand request, CancellationToken cancellationToken)
     {
         Result<Email> emailResult = Email.Create(request.Email);
@@ -27,16 +31,19 @@ internal sealed class ResendEmailVerificationCommandHandler(
         }
 
         Option<User> optionUser = await userRepository.GetByEmailAsync(emailResult.Value, cancellationToken);
-        if (!optionUser.IsSome)
+        // Unknown and already-verified addresses get the same answer as a sent email; otherwise anyone
+        // could use this anonymous endpoint to test which addresses have an account.
+        if (!optionUser.IsSome || optionUser.ValueOrThrow().EmailVerified)
         {
-            return Result.Failure(UserErrors.NotFoundByEmail);
+            return Result.Success();
         }
 
         User user = optionUser.ValueOrThrow();
 
-        if (user.EmailVerified)
+        if (!await cacheService.TryClaimAsync($"users:{user.Id}:resend-verification", ResendCooldown, cancellationToken))
         {
-            return Result.Failure(UserErrors.EmailAlreadyVerified);
+            // Already sent a moment ago: don't let this endpoint flood someone's inbox.
+            return Result.Success();
         }
 
         Guid emailVerificationTokenId = Guid.CreateVersion7();

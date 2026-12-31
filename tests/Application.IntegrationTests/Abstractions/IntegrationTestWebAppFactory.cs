@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Testcontainers.Azurite;
 using Testcontainers.PostgreSql;
@@ -36,6 +36,8 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
         builder.UseSetting("Jwt:Audience", "investors");
         builder.UseSetting("Jwt:ExpirationInMinutes", "60");
         builder.UseSetting("App:PublicApiUrl", "http://localhost:5000");
+        builder.UseSetting("App:PublicWebUrl", "http://localhost:3000");
+        builder.UseSetting("TwoFactor:EncryptionKey", "integration-tests-two-factor-key-0123456789");
         builder.UseSetting("Users:AutoVerifyEmail", "false");
 
         builder.UseSetting("Stocks:ApiUrl", "https://www.alphavantage.co/query");
@@ -55,17 +57,19 @@ public sealed class IntegrationTestWebAppFactory : WebApplicationFactory<Program
 
     public async Task InitializeAsync()
     {
-        await _dbContainer.StartAsync();
-        await _redisContainer.StartAsync();
-        await _azuriteContainer.StartAsync();
-        await _rabbitMqContainer.StartAsync();
+        await Task.WhenAll(
+            _dbContainer.StartAsync(),
+            _redisContainer.StartAsync(),
+            _azuriteContainer.StartAsync(),
+            _rabbitMqContainer.StartAsync());
     }
 
     async Task IAsyncLifetime.DisposeAsync()
     {
-        await _dbContainer.StopAsync();
-        await _redisContainer.StopAsync();
-        await _azuriteContainer.StopAsync();
-        await _rabbitMqContainer.StopAsync();
+        await Task.WhenAll(
+            _dbContainer.StopAsync(),
+            _redisContainer.StopAsync(),
+            _azuriteContainer.StopAsync(),
+            _rabbitMqContainer.StopAsync());
     }
 }

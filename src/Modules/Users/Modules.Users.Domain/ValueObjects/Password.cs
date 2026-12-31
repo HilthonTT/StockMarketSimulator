@@ -1,11 +1,14 @@
-﻿using Modules.Users.Domain.Errors;
+using Modules.Users.Domain.Errors;
 using SharedKernel;
 
 namespace Modules.Users.Domain.ValueObjects;
 
 public sealed record Password : ValueObject
 {
-    public const int MinimumLength = 6;
+    public const int MinimumLength = 8;
+
+    /// <summary>Caps the work an anonymous caller can make the password hasher do.</summary>
+    public const int MaximumLength = 128;
 
     private Password() { } // Required by EF Core
 
@@ -19,6 +22,7 @@ public sealed record Password : ValueObject
         Result.Create(password, EmailErrors.Empty)
             .Ensure(p => !string.IsNullOrWhiteSpace(p), PasswordErrors.Empty)
             .Ensure(p => p.Length >= MinimumLength, PasswordErrors.TooShort)
+            .Ensure(p => p.Length <= MaximumLength, PasswordErrors.TooLong)
             .Ensure(p => p.Any(char.IsLower), PasswordErrors.MissingLowercaseLetter)
             .Ensure(p => p.Any(char.IsUpper), PasswordErrors.MissingUppercaseLetter)
             .Ensure(p => p.Any(char.IsDigit), PasswordErrors.MissingDigit)

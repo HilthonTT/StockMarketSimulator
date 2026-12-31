@@ -1,4 +1,4 @@
-﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Messaging;
 using Modules.Users.Application.Authentication.ResendEmailVerification;
 using Modules.Users.Contracts.Users;
 using SharedKernel;
@@ -24,6 +24,6 @@ internal sealed class ResendEmailVerification : IEndpoint
         })
         .WithTags(Tags.Authentication)
         .RequireFeature(FeatureFlags.UseV1UsersApi)
-        .RequireRateLimiting(RateLimiterPolicyNames.GlobalLimiter);
+        .RequireRateLimiting(RateLimiterPolicyNames.Authentication);
     }
 }

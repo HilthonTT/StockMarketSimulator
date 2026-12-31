@@ -1,4 +1,4 @@
-﻿using System.Data;
+using System.Data;
 using Infrastructure.Database.Configurations;
 using Infrastructure.Database.Extensions;
 using Microsoft.EntityFrameworkCore;
@@ -16,6 +16,10 @@ public sealed class UsersDbContext(DbContextOptions<UsersDbContext> options)
     public DbSet<RefreshToken> RefreshTokens { get; set; }
 
     public DbSet<EmailVerificationToken> EmailVerificationTokens { get; set; }
+
+    public DbSet<PasswordResetToken> PasswordResetTokens { get; set; }
+
+    public DbSet<RecoveryCode> RecoveryCodes { get; set; }
 
     public DbSet<Role> Roles { get; set; }
 

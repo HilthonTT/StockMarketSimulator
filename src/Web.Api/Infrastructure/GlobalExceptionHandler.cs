@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Diagnostics;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using SharedKernel;
 
@@ -41,7 +41,9 @@ internal sealed class GlobalExceptionHandler(
             // Internal exception messages can leak implementation details; only expose them for client errors.
             Detail = statusCode >= StatusCodes.Status500InternalServerError
                 ? "An unexpected error occurred"
-                : exception.Message
+                : exception is ArgumentException
+                    ? "The request is invalid." // Raised by framework code too; the message names internals.
+                    : exception.Message
         };
 
         return await problemDetailsService.TryWriteAsync(new ProblemDetailsContext

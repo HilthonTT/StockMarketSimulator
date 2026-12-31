@@ -1,4 +1,4 @@
-﻿using Modules.Stocks.Application.Abstractions.Realtime;
+using Modules.Stocks.Application.Abstractions.Realtime;
 using SharedKernel;
 
 namespace Modules.Stocks.Infrastructure.Realtime;
@@ -42,6 +42,18 @@ internal sealed class ActiveTickerManager : IActiveTickerManager
             _restLeases[ticker] = now.Add(_restLease);
 
             return !wasActive;
+        }
+    }
+
+    public bool CanSubscribe(string connectionId, string ticker, int maxTickers)
+    {
+        ticker = Normalize(ticker);
+
+        lock (_lock)
+        {
+            return !_tickersByConnection.TryGetValue(connectionId, out HashSet<string>? tickers) ||
+                tickers.Count < maxTickers ||
+                tickers.Contains(ticker);
         }
     }
 

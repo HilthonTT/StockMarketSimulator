@@ -10,6 +10,11 @@ internal sealed class AppOptionsValidator : AbstractValidator<AppOptions>
             .NotEmpty()
             .Must(BeAbsoluteHttpUrl)
             .WithMessage("App:PublicApiUrl must be an absolute http(s) URL, e.g. http://localhost:5000.");
+
+        RuleFor(x => x.PublicWebUrl)
+            .NotEmpty()
+            .Must(BeAbsoluteHttpUrl)
+            .WithMessage("App:PublicWebUrl must be an absolute http(s) URL, e.g. http://localhost:3000.");
     }
 
     private static bool BeAbsoluteHttpUrl(string value) =>

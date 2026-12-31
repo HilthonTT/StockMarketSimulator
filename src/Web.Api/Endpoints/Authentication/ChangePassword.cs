@@ -1,4 +1,4 @@
-﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Messaging;
 using Modules.Users.Application.Authentication.ChangePassword;
 using Modules.Users.Contracts.Users;
 using Modules.Users.Domain.Enums;
@@ -27,6 +27,6 @@ internal sealed class ChangePassword : IEndpoint
         .WithTags(Tags.Authentication)
         .HasPermission(Permission.Read, Permission.Write)
         .RequireFeature(FeatureFlags.UseV1UsersApi)
-        .RequireRateLimiting(RateLimiterPolicyNames.GlobalLimiter);
+        .RequireRateLimiting(RateLimiterPolicyNames.Authentication);
     }
 }

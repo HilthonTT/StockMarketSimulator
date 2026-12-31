@@ -1,4 +1,4 @@
-﻿using Application.Abstractions.Messaging;
+using Application.Abstractions.Messaging;
 using Modules.Users.Application.Authentication.Login;
 using Modules.Users.Contracts.Users;
 using SharedKernel;
@@ -18,12 +18,12 @@ internal sealed class Login : IEndpoint
             CancellationToken cancellationToken = default) =>
         {
             return await Result.Create(request, GeneralErrors.UnprocessableRequest)
-                .Map(request => new LoginUserCommand(request.Email, request.Password))
+                .Map(request => new LoginUserCommand(request.Email, request.Password, request.TwoFactorCode))
                 .Bind(command => sender.Send(command, cancellationToken))
                 .Match(Results.Ok, CustomResults.Problem);
         })
         .WithTags(Tags.Authentication)
         .RequireFeature(FeatureFlags.UseV1UsersApi)
-        .RequireRateLimiting(RateLimiterPolicyNames.GlobalLimiter);
+        .RequireRateLimiting(RateLimiterPolicyNames.Authentication);
     }
 }

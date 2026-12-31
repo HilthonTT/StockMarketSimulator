@@ -1,4 +1,4 @@
-﻿namespace Modules.Stocks.Application.Abstractions.Realtime;
+namespace Modules.Stocks.Application.Abstractions.Realtime;
 
 /// <summary>
 /// Tracks which tickers the real-time feed has to simulate.
@@ -27,4 +27,7 @@ public interface IActiveTickerManager
 
     /// <summary>Gets the tickers that currently have subscribers or an unexpired REST lease.</summary>
     IReadOnlyCollection<string> GetAllTickers();
+
+    /// <summary>Whether the connection may follow <paramref name="ticker"/> without exceeding its limit.</summary>
+    bool CanSubscribe(string connectionId, string ticker, int maxTickers);
 }

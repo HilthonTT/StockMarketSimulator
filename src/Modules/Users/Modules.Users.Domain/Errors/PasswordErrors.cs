@@ -1,4 +1,4 @@
-﻿using Modules.Users.Domain.ValueObjects;
+using Modules.Users.Domain.ValueObjects;
 using SharedKernel;
 
 namespace Modules.Users.Domain.Errors;
@@ -28,4 +28,8 @@ public static class PasswordErrors
     public static readonly Error MissingNonAlphaNumeric = Error.Problem(
         "Password.MissingNonAlphaNumeric",
         "The password requires at least one non-alphanumeric");
+
+    public static readonly Error TooLong = Error.Problem(
+        "Password.TooLong",
+        $"The password can be at most {Password.MaximumLength} characters");
 }

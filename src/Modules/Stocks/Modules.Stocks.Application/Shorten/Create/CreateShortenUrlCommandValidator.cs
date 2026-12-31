@@ -1,4 +1,4 @@
-﻿using Application.Core.Extensions;
+using Application.Core.Extensions;
 using FluentValidation;
 using Modules.Stocks.Application.Core.Errors;
 
@@ -10,6 +10,7 @@ internal sealed class CreateShortenUrlCommandValidator : AbstractValidator<Creat
     {
         RuleFor(x => x.Url)
             .NotEmpty().WithError(StocksValidationErrors.CreateShortenUrl.UrlIsRequired)
+            .MaximumLength(2048).WithError(StocksValidationErrors.CreateShortenUrl.UrlMustBeValidUrl)
             .Must(BeAValidUri).WithError(StocksValidationErrors.CreateShortenUrl.UrlMustBeValidUrl);
     }
 

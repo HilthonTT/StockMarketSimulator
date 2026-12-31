@@ -1,4 +1,4 @@
-﻿using System.Text;
+using System.Text;
 using EntityFramework.Exceptions.PostgreSQL;
 using FluentValidation;
 using Infrastructure;
@@ -92,6 +92,10 @@ public static class DependencyInjection
 
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 
+        services.AddScoped<IPasswordResetTokenRepository, PasswordResetTokenRepository>();
+
+        services.AddScoped<ITwoFactorRepository, TwoFactorRepository>();
+
         services.AddScoped<IFollowerRepository, FollowerRepository>();
 
         return services;
@@ -101,6 +105,7 @@ public static class DependencyInjection
     {
         services.AddOptionsWithFluentValidation<JwtOptions>(JwtOptions.SettingsKey);
         services.AddOptionsWithFluentValidation<AppOptions>(AppOptions.SettingsKey);
+        services.AddOptionsWithFluentValidation<TwoFactorOptions>(TwoFactorOptions.SettingsKey);
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 
@@ -142,6 +147,9 @@ public static class DependencyInjection
         services.AddSingleton<IPasswordHasher, PasswordHasher>();
         services.AddSingleton<ITokenProvider, TokenProvider>();
 
+        services.AddSingleton<ITwoFactorAuthenticator, TwoFactorAuthenticator>();
+
+        services.AddSingleton<IPasswordResetLinkFactory, PasswordResetLinkFactory>();
         services.AddScoped<IEmailVerificationLinkFactory, EmailVerificationLinkFactory>();
 
         return services;

@@ -1,3 +1,4 @@
+using StockMarketSimulator.ServiceDefaults;
 using System.Threading.RateLimiting;
 using Infrastructure.Authentication;
 using Web.Api.Endpoints;
@@ -30,14 +31,27 @@ internal static class GlobalLimiterFactory
             return $"{RateLimiterPolicyNames.GlobalLimiter}:user:{userId}";
         }
 
-        string ip = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+        string ip = httpContext.Connection.RemoteIpAddress.ToRateLimitKey();
 
         return $"{RateLimiterPolicyNames.GlobalLimiter}:ip:{ip}";
     }
 
-    public static RateLimiter Create(string partitionKey, IConnectionMultiplexer? connectionMultiplexer, ILogger logger)
+    public static RateLimiter Create(string partitionKey, IConnectionMultiplexer? connectionMultiplexer, ILogger logger) =>
+        Create(partitionKey, TokenLimit, TokensPerPeriod, ReplenishmentPeriod, connectionMultiplexer, logger);
+
+    /// <summary>Always the client IP: signing in as many users must not multiply an attacker's budget.</summary>
+    public static string GetIpPartitionKey(string policyName, HttpContext httpContext) =>
+        $"{policyName}:ip:{httpContext.Connection.RemoteIpAddress.ToRateLimitKey()}";
+
+    public static RateLimiter Create(
+        string partitionKey,
+        int tokenLimit,
+        int tokensPerPeriod,
+        TimeSpan replenishmentPeriod,
+        IConnectionMultiplexer? connectionMultiplexer,
+        ILogger logger)
     {
-        RateLimiter localLimiter = CreateLocal();
+        RateLimiter localLimiter = CreateLocal(tokenLimit, tokensPerPeriod, replenishmentPeriod);
 
         if (connectionMultiplexer is null)
         {
@@ -50,20 +64,23 @@ internal static class GlobalLimiterFactory
             new RedisTokenBucketRateLimiterOptions
             {
                 ConnectionMultiplexerFactory = () => connectionMultiplexer,
-                TokenLimit = TokenLimit,
-                TokensPerPeriod = TokensPerPeriod,
-                ReplenishmentPeriod = ReplenishmentPeriod,
+                TokenLimit = tokenLimit,
+                TokensPerPeriod = tokensPerPeriod,
+                ReplenishmentPeriod = replenishmentPeriod,
             });
 
         return new RedisFallbackRateLimiter(redisLimiter, localLimiter, logger);
     }
 
     internal static TokenBucketRateLimiter CreateLocal() =>
+        CreateLocal(TokenLimit, TokensPerPeriod, ReplenishmentPeriod);
+
+    internal static TokenBucketRateLimiter CreateLocal(int tokenLimit, int tokensPerPeriod, TimeSpan replenishmentPeriod) =>
         new(new TokenBucketRateLimiterOptions
         {
-            TokenLimit = TokenLimit,
-            TokensPerPeriod = TokensPerPeriod,
-            ReplenishmentPeriod = ReplenishmentPeriod,
+            TokenLimit = tokenLimit,
+            TokensPerPeriod = tokensPerPeriod,
+            ReplenishmentPeriod = replenishmentPeriod,
             QueueLimit = 0,
             AutoReplenishment = true,
         });

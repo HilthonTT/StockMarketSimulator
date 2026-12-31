@@ -19,6 +19,7 @@ using Modules.Users.Infrastructure;
 using SharedKernel;
 using StockMarketSimulator.ServiceDefaults;
 using Web.Api;
+using Web.Api.Endpoints;
 using Web.Api.Extensions;
 
 const int ApiVersion = 1;
@@ -30,7 +31,7 @@ builder.AddServiceDefaults();
 builder.WebHost.UseSentry(options =>
 {
     options.Dsn = builder.Configuration["Sentry:Dsn"];
-    options.SendDefaultPii = true;
+    options.SendDefaultPii = false; // No emails, IPs, cookies or request bodies to a third party.
     options.SampleRate = 1.0f;
 
     // Tracing goes through OpenTelemetry; ServiceDefaults adds the matching Sentry OTLP exporter.
@@ -39,6 +40,8 @@ builder.WebHost.UseSentry(options =>
         options.UseOtlp();
     }
 });
+
+builder.AddConnectionLimits();
 
 builder.Services
     .AddSwaggerGenWithAuth()
@@ -81,6 +84,8 @@ app.UseExceptionHandler();
 // Before anything that reads the client IP (rate limiting, request logging): only trusted proxies are honoured.
 app.UseForwardedHeaders();
 
+app.UseSecurityHeaders();
+
 ApiVersionSet apiVersionSet = app.NewApiVersionSet()
     .HasApiVersion(new ApiVersion(ApiVersion))
     .ReportApiVersions()
@@ -100,28 +105,34 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 
     app.UseSwaggerWithUi();
-
-    app.ApplyMigrations();
-
-    app.UseCorsConfiguration(builder.Configuration);
 }
+
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
+{
+    app.ApplyMigrations();
+}
+
+app.UseCors();
 
 // Local development talks plain HTTP (http://localhost:5000) so no dev certificate is needed.
 if (!app.Environment.IsDevelopment())
 {
+    app.UseHsts();
     app.UseHttpsRedirection();
 }
 
-app.MapHealthChecks("health", new HealthCheckOptions
-{
-    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
-});
+// Outside Development the public answer is only "Healthy"/"Unhealthy": the details name every dependency.
+app.MapHealthChecks("health", app.Environment.IsDevelopment()
+    ? new HealthCheckOptions { ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse }
+    : new HealthCheckOptions());
 
 app.UseAuthentication();
 
 app.UseAuthorization();
 
-app.MapHub<StocksFeedHub>("/stocks-feed").RequireAuthorization();
+app.MapHub<StocksFeedHub>("/stocks-feed")
+    .RequireAuthorization()
+    .RequireRateLimiting(RateLimiterPolicyNames.GlobalLimiter);
 
 // Add the user context enrichment middleware after authentication
 app.UseUserContextEnrichment();

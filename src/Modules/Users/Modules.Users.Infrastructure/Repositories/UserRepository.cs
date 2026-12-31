@@ -1,4 +1,4 @@
-﻿using Infrastructure.Database.Specifications;
+using Infrastructure.Database.Specifications;
 using Microsoft.EntityFrameworkCore;
 using Modules.Users.Domain.Entities;
 using Modules.Users.Domain.Repositories;
@@ -31,6 +31,31 @@ internal sealed class UserRepository(UsersDbContext context) : IUserRepository
             .FirstOrDefaultAsync(cancellationToken);
 
         return Option<User>.Some(user);
+    }
+
+    public Task RecordFailedLoginAsync(
+        Guid userId,
+        int maxAttempts,
+        DateTime lockoutEndUtc,
+        CancellationToken cancellationToken = default)
+    {
+        // One statement: the row lock serialises concurrent attempts. Locking restarts the count.
+        return context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(u => u.LockoutEndUtc, u => u.AccessFailedCount + 1 >= maxAttempts ? lockoutEndUtc : u.LockoutEndUtc)
+                .SetProperty(u => u.AccessFailedCount, u => u.AccessFailedCount + 1 >= maxAttempts ? 0 : u.AccessFailedCount + 1),
+                cancellationToken);
+    }
+
+    public Task ResetFailedLoginsAsync(Guid userId, CancellationToken cancellationToken = default)
+    {
+        return context.Users
+            .Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(setters => setters
+                .SetProperty(u => u.LockoutEndUtc, (DateTime?)null)
+                .SetProperty(u => u.AccessFailedCount, 0),
+                cancellationToken);
     }
 
     public void Insert(User user)

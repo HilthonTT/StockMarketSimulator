@@ -1,4 +1,4 @@
-﻿using Application.Abstractions.Emails;
+using Application.Abstractions.Emails;
 using Application.Abstractions.Notifications;
 using Contracts.Emails;
 
@@ -17,6 +17,20 @@ internal sealed class NotificationService(IEmailService emailService) : INotific
             <p><a href="{request.VerificationLink}" target="_blank" style="color: #007bff; text-decoration: none;">Verify Email</a></p>
             <p>If you didn't sign up, you can safely ignore this email.</p>
             <p>Best regards,<br>The Team</p>
+            """);
+
+        return emailService.SendEmailAsync(mailRequest, true, cancellationToken);
+    }
+
+    public Task SendPasswordResetAsync(PasswordResetEmail request, CancellationToken cancellationToken = default)
+    {
+        var mailRequest = new MailRequest(
+            request.EmailTo,
+            "Reset your password",
+            $"""
+            <p>Someone asked to reset the password of your StockMarketSimulator account.</p>
+            <p><a href="{request.ResetLink}">Choose a new password</a></p>
+            <p>The link works once, for {request.ValidFor.TotalMinutes:0} minutes. If this wasn't you, ignore this email: your password stays the same.</p>
             """);
 
         return emailService.SendEmailAsync(mailRequest, true, cancellationToken);

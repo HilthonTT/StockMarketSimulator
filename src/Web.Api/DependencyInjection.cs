@@ -1,13 +1,13 @@
-﻿using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Infrastructure;
 using Microsoft.AspNetCore.Http.Features;
-using Microsoft.AspNetCore.HttpOverrides;
-using System.Net;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.FeatureManagement;
 using SharedKernel;
 using StackExchange.Redis;
+using StockMarketSimulator.ServiceDefaults;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO.Compression;
 using System.Threading.RateLimiting;
 using Web.Api.Endpoints;
@@ -23,8 +23,21 @@ public static class DependencyInjection
     public static IServiceCollection AddPresentation(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddSwaggerServices();
-        services.AddCors();
-        services.AddForwardedHeaders(configuration);
+        services.AddCors(options =>
+        {
+            // The browser talks to the API directly for the SignalR feed, so CORS is needed in every environment.
+            // Origins are always named: credentials with any origin would let every website act for a visitor.
+            string[] origins = configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() is { Length: > 0 } list
+                ? list
+                : configuration["Cors:AllowedOrigin"] is { Length: > 0 } single ? [single] : [];
+
+            options.AddDefaultPolicy(policy => policy
+                .WithOrigins(origins)
+                .AllowAnyHeader()
+                .AllowAnyMethod()
+                .AllowCredentials());
+        });
+        services.AddTrustedProxies(configuration);
         services.AddExceptionHandling();
         services.AddMiddlewares();
         services.ConfigureRateLimiter();
@@ -51,32 +64,6 @@ public static class DependencyInjection
     {
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
-
-        return services;
-    }
-
-    /// <summary>
-    /// Trusts <c>X-Forwarded-For</c>/<c>X-Forwarded-Proto</c> from known proxies only, so per-IP rate limiting
-    /// sees the real client behind YARP or a load balancer. Loopback proxies are trusted by default; add others
-    /// under <c>ForwardedHeaders:KnownProxies</c> (IPs) or <c>ForwardedHeaders:KnownNetworks</c> (CIDR ranges).
-    /// Headers from any other peer are ignored, so clients can't spoof their IP.
-    /// </summary>
-    private static IServiceCollection AddForwardedHeaders(this IServiceCollection services, IConfiguration configuration)
-    {
-        services.Configure<ForwardedHeadersOptions>(options =>
-        {
-            options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-
-            foreach (string proxy in configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [])
-            {
-                options.KnownProxies.Add(IPAddress.Parse(proxy));
-            }
-
-            foreach (string network in configuration.GetSection("ForwardedHeaders:KnownNetworks").Get<string[]>() ?? [])
-            {
-                options.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
-            }
-        });
 
         return services;
     }
@@ -127,11 +114,29 @@ public static class DependencyInjection
                 RateLimitPartition.Get(GlobalLimiterFactory.GetPartitionKey(httpContext), key =>
                     GlobalLimiterFactory.Create(key, connectionMultiplexer, logger)));
 
+            // Sign-in, registration and verification mails: a small burst, then a slow trickle per client IP.
+            int authenticationPerMinute = serviceProvider.GetRequiredService<IConfiguration>()
+                .GetValue("RateLimiting:AuthenticationPerMinute", 20);
+
+            options.AddPolicy(RateLimiterPolicyNames.Authentication, httpContext =>
+                RateLimitPartition.Get(
+                    GlobalLimiterFactory.GetIpPartitionKey(RateLimiterPolicyNames.Authentication, httpContext),
+                    key => GlobalLimiterFactory.Create(
+                        key,
+                        authenticationPerMinute,
+                        authenticationPerMinute,
+                        TimeSpan.FromMinutes(1),
+                        connectionMultiplexer,
+                        logger)));
+
             options.OnRejected = async (context, cancellationToken) =>
             {
                 context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
                 if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out TimeSpan retryAfter))
                 {
+                    context.HttpContext.Response.Headers.RetryAfter =
+                        ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
+
                     await context.HttpContext.Response.WriteAsync(
                         $"Too many requests. Please try again after {retryAfter.TotalSeconds} second(s).",
                         cancellationToken);

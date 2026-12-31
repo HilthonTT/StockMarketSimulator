@@ -1,4 +1,5 @@
-﻿using Application.Core.Extensions;
+using Modules.Users.Domain.Errors;
+using Application.Core.Extensions;
 using FluentValidation;
 using Modules.Users.Application.Core.Errors;
 using Modules.Users.Domain.ValueObjects;
@@ -17,6 +18,7 @@ internal sealed class ChangePasswordCommandValidator : AbstractValidator<ChangeP
 
         RuleFor(x => x.NewPassword)
             .NotEmpty().WithError(UsersValidationErrors.ChangePassword.NewPasswordRequired)
-            .MinimumLength(Password.MinimumLength).WithError(UsersValidationErrors.ChangePassword.NewPasswordIsTooShort);
+            .MinimumLength(Password.MinimumLength).WithError(UsersValidationErrors.ChangePassword.NewPasswordIsTooShort)
+            .MaximumLength(Password.MaximumLength).WithError(PasswordErrors.TooLong);
     }
 }

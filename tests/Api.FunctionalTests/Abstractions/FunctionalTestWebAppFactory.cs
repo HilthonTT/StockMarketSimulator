@@ -1,5 +1,9 @@
-﻿using Microsoft.AspNetCore.Hosting;
+using Application.Abstractions.Emails;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.Azurite;
 using Testcontainers.PostgreSql;
 using Testcontainers.RabbitMq;
@@ -24,8 +28,13 @@ public sealed class FunctionalTestWebAppFactory : WebApplicationFactory<Program>
     private readonly AzuriteContainer _azuriteContainer = new AzuriteBuilder("mcr.microsoft.com/azure-storage/azurite:3.35.0")
         .Build();
 
+    /// <summary>Everything the app tried to email; nothing leaves the machine.</summary>
+    public CapturingEmailService Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        builder.ConfigureTestServices(services => services.Replace(ServiceDescriptor.Singleton<IEmailService>(Emails)));
+
         builder.UseSetting("ConnectionStrings:stockmarketsimulator-db", _dbContainer.GetConnectionString());
         builder.UseSetting("ConnectionStrings:stockmarketsimulator-redis", _redisContainer.GetConnectionString());
         builder.UseSetting("ConnectionStrings:stockmarketsimulator-blobs", _azuriteContainer.GetConnectionString());
@@ -36,6 +45,8 @@ public sealed class FunctionalTestWebAppFactory : WebApplicationFactory<Program>
         builder.UseSetting("Jwt:Audience", "investors");
         builder.UseSetting("Jwt:ExpirationInMinutes", "60");
         builder.UseSetting("App:PublicApiUrl", "http://localhost:5000");
+        builder.UseSetting("App:PublicWebUrl", "http://localhost:3000");
+        builder.UseSetting("TwoFactor:EncryptionKey", "functional-tests-two-factor-key-0123456789");
         builder.UseSetting("Users:AutoVerifyEmail", "false");
 
         builder.UseSetting("Stocks:ApiUrl", "https://www.alphavantage.co/query");
@@ -50,22 +61,26 @@ public sealed class FunctionalTestWebAppFactory : WebApplicationFactory<Program>
         builder.UseSetting("StockUpdateOptions:UpdateIntervalInSeconds", "1");
         builder.UseSetting("StockUpdateOptions:MaxPercentageChange", "0.002");
 
+        // Every test client shares one IP.
+        builder.UseSetting("RateLimiting:AuthenticationPerMinute", "1000");
         builder.UseSetting("Cors:AllowedOrigin", "http://localhost:5173");
     }
 
     public async Task InitializeAsync()
     {
-        await _dbContainer.StartAsync();
-        await _redisContainer.StartAsync();
-        await _azuriteContainer.StartAsync();
-        await _rabbitMqContainer.StartAsync();
+        await Task.WhenAll(
+            _dbContainer.StartAsync(),
+            _redisContainer.StartAsync(),
+            _azuriteContainer.StartAsync(),
+            _rabbitMqContainer.StartAsync());
     }
 
     async Task IAsyncLifetime.DisposeAsync()
     {
-        await _dbContainer.StopAsync();
-        await _redisContainer.StopAsync();
-        await _azuriteContainer.StopAsync();
-        await _rabbitMqContainer.StopAsync();
+        await Task.WhenAll(
+            _dbContainer.StopAsync(),
+            _redisContainer.StopAsync(),
+            _azuriteContainer.StopAsync(),
+            _rabbitMqContainer.StopAsync());
     }
 }

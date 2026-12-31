@@ -7,9 +7,18 @@ namespace Modules.Stocks.Infrastructure.Realtime;
 [Authorize]
 public sealed class StocksFeedHub(IActiveTickerManager activeTickerManager) : Hub<IStocksUpdateClient>
 {
+    internal const int MaxTickersPerConnection = 100;
+    private const int MaxTickerLength = 10;
+
     public async Task JoinGroup(string ticker)
     {
         string normalizedTicker = Normalize(ticker);
+
+        // Every subscribed ticker is simulated each tick, so an unbounded list would be free server work.
+        if (!activeTickerManager.CanSubscribe(Context.ConnectionId, normalizedTicker, MaxTickersPerConnection))
+        {
+            throw new HubException("Too many subscriptions on this connection.");
+        }
 
         await Groups.AddToGroupAsync(Context.ConnectionId, normalizedTicker);
 
@@ -36,5 +45,13 @@ public sealed class StocksFeedHub(IActiveTickerManager activeTickerManager) : Hu
     }
 
     // Groups and broadcasts use upper-case tickers (see StockService).
-    private static string Normalize(string ticker) => ticker.Trim().ToUpperInvariant();
+    private static string Normalize(string? ticker)
+    {
+        string normalized = ticker?.Trim().ToUpperInvariant() ?? string.Empty;
+
+        return normalized.Length is > 0 and <= MaxTickerLength &&
+            normalized.All(c => char.IsAsciiLetterOrDigit(c) || c is '-' or '.')
+                ? normalized
+                : throw new HubException("Invalid ticker.");
+    }
 }

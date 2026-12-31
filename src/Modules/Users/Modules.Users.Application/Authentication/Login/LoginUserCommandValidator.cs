@@ -1,4 +1,6 @@
-﻿using Application.Core.Extensions;
+using Modules.Users.Domain.Errors;
+using Modules.Users.Domain.ValueObjects;
+using Application.Core.Extensions;
 using FluentValidation;
 using Modules.Users.Application.Core.Errors;
 
@@ -12,6 +14,9 @@ internal sealed class LoginUserCommandValidator : AbstractValidator<LoginUserCom
             .NotEmpty().WithError(UsersValidationErrors.LoginUser.EmailIsRequired)
             .EmailAddress().WithError(UsersValidationErrors.LoginUser.EmailFormatIsInvalid);
 
-        RuleFor(x => x.Password).NotEmpty().WithError(UsersValidationErrors.LoginUser.PasswordIsRequired);
+        RuleFor(x => x.Password)
+            .NotEmpty().WithError(UsersValidationErrors.LoginUser.PasswordIsRequired)
+            .MaximumLength(Password.MaximumLength).WithError(PasswordErrors.TooLong);
+        RuleFor(x => x.TwoFactorCode).MaximumLength(32);
     }
 }

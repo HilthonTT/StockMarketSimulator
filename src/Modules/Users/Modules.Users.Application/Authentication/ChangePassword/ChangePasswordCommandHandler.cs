@@ -1,4 +1,4 @@
-﻿using Application.Abstractions.Authentication;
+using Application.Abstractions.Authentication;
 using Application.Abstractions.Messaging;
 using Modules.Users.Application.Abstractions.Authentication;
 using Modules.Users.Application.Abstractions.Data;
@@ -15,7 +15,9 @@ internal sealed class ChangePasswordCommandHandler(
     IUserRepository userRepository,
     IRefreshTokenRepository refreshTokenRepository,
     IUnitOfWork unitOfWork,
-    IPasswordHasher passwordHasher) : ICommandHandler<ChangePasswordCommand>
+    IPasswordHasher passwordHasher,
+    IPasswordResetTokenRepository passwordResetTokenRepository,
+    CredentialVerifier credentialVerifier) : ICommandHandler<ChangePasswordCommand>
 {
     public async Task<Result> Handle(ChangePasswordCommand request, CancellationToken cancellationToken)
     {
@@ -38,10 +40,10 @@ internal sealed class ChangePasswordCommandHandler(
 
         User user = optionUser.ValueOrThrow();
 
-        bool verified = passwordHasher.Verify(request.CurrentPassword, user.PasswordHash);
-        if (!verified)
+        Result confirmed = await credentialVerifier.ConfirmPasswordAsync(user, request.CurrentPassword, cancellationToken);
+        if (confirmed.IsFailure)
         {
-            return Result.Failure(UserErrors.Unauthorized);
+            return confirmed;
         }
 
         string newPasswordHash = passwordHasher.Hash(request.NewPassword);
@@ -53,6 +55,7 @@ internal sealed class ChangePasswordCommandHandler(
         // A password change must end every existing session, otherwise a stolen refresh token
         // keeps working after the victim changes their password.
         await refreshTokenRepository.BatchDeleteAsync(user.Id, cancellationToken);
+        await passwordResetTokenRepository.DeleteByUserIdAsync(user.Id, cancellationToken);
 
         return Result.Success();
     }

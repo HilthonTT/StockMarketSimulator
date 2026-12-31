@@ -111,7 +111,7 @@ public static class DependencyInjection
 
     private static IServiceCollection AddRealtime(this IServiceCollection services)
     {
-        services.AddSignalR();
+        services.AddSignalR(options => options.MaximumReceiveMessageSize = 4 * 1024); // Clients only send tickers.
 
         services.AddOptionsWithFluentValidation<StockUpdateOptions>(StockUpdateOptions.ConfigurationSection);
 

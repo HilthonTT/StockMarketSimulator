@@ -1,4 +1,6 @@
-﻿using Application.Core.Extensions;
+using Modules.Users.Domain.Errors;
+using Modules.Users.Domain.ValueObjects;
+using Application.Core.Extensions;
 using FluentValidation;
 using Modules.Users.Application.Core.Errors;
 
@@ -12,6 +14,8 @@ internal sealed class UpdateUserCommandValidator : AbstractValidator<UpdateUserC
             .NotEmpty().WithError(UsersValidationErrors.UpdateUser.UserIdIsRequired);
 
         RuleFor(x => x.Username)
-            .NotEmpty().WithError(UsersValidationErrors.UpdateUser.UsernameIsRequired);
+            .NotEmpty().WithError(UsersValidationErrors.UpdateUser.UsernameIsRequired)
+            .MaximumLength(Username.MaxRequestLength).WithError(UsernameErrors.TooLongForRequest)
+            .Must(Username.HasOnlySafeCharacters).WithError(UsernameErrors.InvalidCharacters);
     }
 }

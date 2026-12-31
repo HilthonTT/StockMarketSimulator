@@ -1,6 +1,7 @@
 using Modules.Users.Application.Abstractions.BackgroundJobs;
 using Modules.Users.BackgroundJobs.Users.EmailVerification;
 using Modules.Users.BackgroundJobs.Users.PasswordChanged;
+using Modules.Users.BackgroundJobs.Users.PasswordReset;
 using Modules.Users.BackgroundJobs.Users.UserEmailVerified;
 using Quartz;
 
@@ -41,6 +42,9 @@ internal sealed class UserJobScheduler(ISchedulerFactory schedulerFactory) : IUs
                 { "username", username }
             },
             cancellationToken);
+
+    public Task SchedulePasswordResetAsync(string email, CancellationToken cancellationToken = default) =>
+        ScheduleNowAsync<PasswordResetJob>(new JobDataMap { { "email", email } }, cancellationToken);
 
     public Task SchedulePasswordChangedAsync(
         Guid userId,

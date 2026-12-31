@@ -12,4 +12,7 @@ internal sealed class AppOptions
     /// are built from it instead of the request's Host header, which a caller controls.
     /// </summary>
     public string PublicApiUrl { get; init; } = string.Empty;
+
+    /// <summary>The absolute base URL of the web client. Password reset links point to it.</summary>
+    public string PublicWebUrl { get; init; } = string.Empty;
 }

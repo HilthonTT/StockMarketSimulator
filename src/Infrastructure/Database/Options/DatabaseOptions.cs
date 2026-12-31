@@ -1,4 +1,4 @@
-﻿namespace Infrastructure.Database.Options;
+namespace Infrastructure.Database.Options;
 
 public sealed class DatabaseOptions
 {
@@ -10,5 +10,9 @@ public sealed class DatabaseOptions
 
     public bool EnableDetailedErrors { get; init; }
 
+    /// <summary>Writes parameter values (emails, hashes) to the logs. Development only.</summary>
     public bool EnableSensitiveDataLogging { get; init; }
+
+    /// <summary>Applies pending EF Core migrations on start-up. Always on in Development.</summary>
+    public bool ApplyMigrationsOnStartup { get; init; }
 }

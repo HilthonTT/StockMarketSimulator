@@ -1,4 +1,5 @@
-﻿using Modules.Users.Domain.DomainEvents;
+using Modules.Users.Domain.DomainEvents;
+using Modules.Users.Domain.Errors;
 using Modules.Users.Domain.ValueObjects;
 using SharedKernel;
 
@@ -50,6 +51,22 @@ public sealed class User : Entity, IAuditable
 
     public bool EmailVerified { get; private set; }
 
+    /// <summary>Failed sign-ins since the last success. Updated atomically in the database (see IUserRepository).</summary>
+    public int AccessFailedCount { get; private set; }
+
+    /// <summary>Sign-in is refused until this moment.</summary>
+    public DateTime? LockoutEndUtc { get; private set; }
+
+    public bool IsLockedOut(DateTime utcNow) => LockoutEndUtc > utcNow;
+
+    /// <summary>The authenticator secret, encrypted. Present but not in use until setup is confirmed with a code.</summary>
+    public string? TwoFactorSecret { get; private set; }
+
+    public bool TwoFactorEnabled { get; private set; }
+
+    /// <summary>The time step of the last accepted code, so a code can't be used twice.</summary>
+    public long? TwoFactorLastStep { get; private set; }
+
     public bool HasPublicProfile { get; private set; }
 
     public Guid? ProfileImageId { get; private set; }
@@ -86,6 +103,43 @@ public sealed class User : Entity, IAuditable
         Raise(new UserPasswordChangedDomainEvent(Guid.CreateVersion7(), Id));
 
         PasswordHash = passwordHash;
+    }
+
+    /// <summary>Stores a new secret; two-factor sign-in stays off until <see cref="EnableTwoFactor"/>.</summary>
+    public Result BeginTwoFactorSetup(string protectedSecret)
+    {
+        if (TwoFactorEnabled)
+        {
+            return Result.Failure(TwoFactorErrors.AlreadyEnabled);
+        }
+
+        TwoFactorSecret = protectedSecret;
+        TwoFactorLastStep = null;
+
+        return Result.Success();
+    }
+
+    public Result EnableTwoFactor()
+    {
+        if (TwoFactorEnabled)
+        {
+            return Result.Failure(TwoFactorErrors.AlreadyEnabled);
+        }
+
+        if (TwoFactorSecret is null)
+        {
+            return Result.Failure(TwoFactorErrors.NotSetUp);
+        }
+
+        TwoFactorEnabled = true;
+
+        return Result.Success();
+    }
+
+    public void DisableTwoFactor()
+    {
+        TwoFactorEnabled = false;
+        TwoFactorSecret = null;
     }
 
     public void VerifyEmail()
